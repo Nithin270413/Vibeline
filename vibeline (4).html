@@ -1,0 +1,2393 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>VIBELINE — Match the Vibe, Lock the Line.</title>
+  <link id="vl-favicon" rel="icon" type="image/svg+xml" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      background: #070d1f; color: #f1f5f9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden; overscroll-behavior: none;
+    }
+    .hidden { display: none !important; }
+    .safe-top { padding-top: env(safe-area-inset-top, 0px); }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+    /* Constellation & 4 Selectable Chat Wallpapers */
+    .constellation-bg, .wp-midnight {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(37, 99, 235, 0.22), transparent 44%),
+        radial-gradient(circle at 82% 78%, rgba(45, 212, 191, 0.16), transparent 46%),
+        radial-gradient(circle at 50% 45%, rgba(99, 102, 241, 0.12), transparent 55%),
+        #070d1f;
+    }
+    .wp-aurora {
+      background:
+        radial-gradient(circle at 20% 18%, rgba(20, 184, 166, 0.26), transparent 48%),
+        radial-gradient(circle at 80% 82%, rgba(6, 182, 212, 0.22), transparent 50%),
+        #04151f;
+    }
+    .wp-indigo {
+      background:
+        radial-gradient(circle at 22% 20%, rgba(99, 102, 241, 0.28), transparent 50%),
+        radial-gradient(circle at 78% 80%, rgba(139, 92, 246, 0.20), transparent 50%),
+        #0a0b24;
+    }
+    .wp-pitch { background: #050811; }
+
+    .glass-card {
+      background: rgba(11, 20, 44, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+    }
+    .vibe-btn {
+      background: linear-gradient(135deg, #38bdf8 0%, #2dd4bf 100%);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .vibe-btn:hover { filter: brightness(1.08); }
+    .vibe-btn:active { transform: scale(0.98); }
+    .vl-wordmark-vibe {
+      font-weight: 800;
+      background: linear-gradient(90deg, #60a5fa 0%, #22d3ee 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .vl-wordmark-line {
+      font-weight: 300;
+      background: linear-gradient(90deg, #22d3ee 0%, #5eead4 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .exact-hero-logo { max-width: 240px; max-height: 110px; object-fit: contain; margin: 0 auto; display: block; }
+    .exact-badge-logo { width: 34px; height: 28px; object-fit: contain; display: block; }
+    .tab-pill { color: #94a3b8; transition: all 0.15s ease; }
+    .tab-pill[data-active="true"] {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.34), rgba(20, 184, 166, 0.30));
+      color: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.38);
+    }
+    .privacy-blur { filter: blur(26px) brightness(0.45); transition: filter 0.2s ease; }
+    .lp-holding { transform: scale(0.95); opacity: 0.85; }
+    .msg-highlight { animation: msgPulse 1.4s ease; }
+    @keyframes msgPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+      35% { box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.75); }
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+  </style>
+</head>
+<body class="constellation-bg select-none">
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[2000] flex flex-col items-center gap-2 pointer-events-none w-[92%] max-w-sm"></div>
+
+  <!-- FLOATING IN-APP NOTIFICATION BANNER -->
+  <button id="notif-banner" type="button" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[1950] w-[92%] max-w-sm glass-card rounded-2xl p-3 shadow-2xl border-cyan-400/50 flex items-center gap-3 text-left transition hover:scale-[1.01]">
+    <div id="notif-avatar" class="w-9 h-9 rounded-xl bg-cyan-500 flex items-center justify-center font-black text-xs text-white shrink-0">V</div>
+    <div class="min-w-0 flex-1">
+      <div id="notif-title" class="text-xs font-extrabold text-white truncate">New Message</div>
+      <div id="notif-body" class="text-[11px] text-cyan-200 truncate">Tap to open chat</div>
+    </div>
+    <span class="text-[10px] font-black text-cyan-300 uppercase shrink-0">Open</span>
+  </button>
+
+  <!-- 3-SECOND LONG-PRESS TOOLTIP -->
+  <div id="tooltip" class="hidden fixed z-[1900] max-w-[260px] px-3.5 py-2 rounded-2xl bg-slate-950/95 border border-cyan-400/45 shadow-2xl pointer-events-none">
+    <div class="text-[9px] font-black uppercase tracking-wider text-cyan-300 mb-0.5">Button Info</div>
+    <div id="tooltipText" class="text-[11px] text-slate-200 leading-snug"></div>
+  </div>
+
+  <!-- AUTH SCREEN -->
+  <main id="auth-screen" class="fixed inset-0 z-[500] constellation-bg overflow-y-auto flex items-center justify-center p-4 safe-top safe-bottom">
+    <div class="w-full max-w-md glass-card rounded-3xl p-6 shadow-2xl space-y-5 my-auto">
+      <div class="text-center space-y-1.5">
+        <div id="hero-logo-slot" class="flex flex-col items-center justify-center"></div>
+        <p class="text-xs font-semibold text-cyan-200/80 tracking-wide">Match the Vibe, Lock the Line.</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-950/80 border border-slate-800">
+        <button id="tab-signin" type="button" data-active="true" class="tab-pill py-2 rounded-xl text-xs font-extrabold">Sign In</button>
+        <button id="tab-signup" type="button" data-active="false" class="tab-pill py-2 rounded-xl text-xs font-extrabold">Create Account</button>
+      </div>
+
+      <div id="auth-error-box" class="hidden p-3 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-xs font-bold text-rose-200"></div>
+
+      <form id="auth-form" class="space-y-3" novalidate>
+        <div>
+          <label class="block text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 mb-1">@Username</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-cyan-400">@</span>
+            <input id="auth-username" type="text" autocomplete="username" placeholder="yourhandle" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1">One unique @username &amp; account per email.</p>
+        </div>
+
+        <div id="signup-extra" class="hidden space-y-3">
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Display Name</label>
+            <input id="auth-name" type="text" placeholder="e.g. Alex, Jordan..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Avatar Accent</label>
+            <div id="auth-accent-picker" class="flex items-center gap-2.5"></div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Email Address</label>
+          <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Password</label>
+            <button id="btn-open-forgot" type="button" class="text-[10px] font-bold text-cyan-300 hover:underline">Forgot Password?</button>
+          </div>
+          <div class="relative">
+            <input id="auth-password" type="password" autocomplete="current-password" placeholder="At least 6 characters" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+            <button id="btn-toggle-password" type="button" aria-label="Toggle Password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-cyan-300">
+              <svg id="icon-eye-open" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg id="icon-eye-closed" class="hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-auth-submit" type="submit" class="w-full py-3 rounded-2xl vibe-btn text-slate-950 text-xs font-black shadow-lg">Sign In</button>
+      </form>
+
+      <div class="flex items-center gap-3">
+        <div class="h-px flex-1 bg-slate-800"></div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">or continue with</span>
+        <div class="h-px flex-1 bg-slate-800"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-google-signin" type="button" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white transition">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5.04c1.94 0 3.51.68 4.75 1.81l3.48-3.48C18.14 1.44 15.32 0 12 0 7.31 0 3.25 2.69 1.28 6.61l4.06 3.15C6.31 6.86 8.93 5.04 12 5.04z"/><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.76 2.92c2.2-2.03 3.66-5.02 3.66-8.74z"/><path fill="#FBBC05" d="M5.34 14.24A7.12 7.12 0 0 1 4.96 12c0-.78.14-1.54.38-2.24L1.28 6.61A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4.06-3.15z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.76-2.92c-1.08.72-2.45 1.16-4.17 1.16-3.07 0-5.69-1.82-6.66-4.49l-4.06 3.15C3.25 21.31 7.31 24 12 24z"/></svg>
+          <span>Google</span>
+        </button>
+        <button id="btn-apple-signin" type="button" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white transition">
+          <svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+          <span>Apple</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- BANNED LOCKOUT SCREEN -->
+  <div id="lockout-screen" class="hidden fixed inset-0 z-[1500] bg-[#040814]/95 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-6 text-center space-y-4 border-rose-500/40">
+      <div class="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center mx-auto text-2xl font-black">!</div>
+      <h2 class="text-base font-black text-white">Account Restricted</h2>
+      <p class="text-xs text-slate-300">Your VIBELINE account has been suspended by a Website Owner.</p>
+      <button id="btn-lockout-logout" type="button" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="hidden h-[100dvh] w-full flex flex-col overflow-hidden">
+    <div id="global-announcement" class="hidden px-4 py-1.5 bg-gradient-to-r from-blue-600/90 via-cyan-600/90 to-teal-600/90 text-center text-[11px] font-extrabold text-white shrink-0"></div>
+    <div id="maintenance-banner" class="hidden px-4 py-1.5 bg-amber-500/20 border-b border-amber-400/40 text-center text-[11px] font-bold text-amber-200 shrink-0">Maintenance Mode is active — chats are temporarily read-only.</div>
+
+    <!-- TOP HEADER -->
+    <header class="h-14 px-3 sm:px-4 bg-[#081126]/95 border-b border-slate-800/90 flex items-center justify-between gap-2 shrink-0 safe-top">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="btn-open-sidebar" type="button" aria-label="Menu" data-tip="Open sidebar drawer" class="md:hidden p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-200">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div id="header-logo-slot" class="shrink-0 flex items-center justify-center"></div>
+        <div class="min-w-0">
+          <div class="text-sm font-black tracking-wider leading-none"><span class="vl-wordmark-vibe">VIBE</span><span class="vl-wordmark-line">LINE</span></div>
+          <button id="sync-status-btn" type="button" data-tip="Tap to measure Firestore latency (ms) and reconnect Live Sync" class="flex items-center gap-1.5 mt-0.5 text-left hover:opacity-85 transition cursor-pointer">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="sync-text" class="text-[10px] font-bold text-slate-400">Connecting...</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-header-notif" type="button" aria-label="Notifications" data-tip="Toggle notification chimes" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+        <button id="btn-header-shield" type="button" aria-label="Privacy Shield" data-tip="Toggle Privacy Shield video blur" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-teal-300">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </button>
+        <button id="btn-header-admin" type="button" data-admin-panel-trigger aria-label="Owner Admin" data-tip="Owner Admin Panel (PIN protected)" class="hidden relative p-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 19h20M4 15l2-9 6 4 6-4 2 9H4z"/></svg>
+          <span id="header-admin-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">0</span>
+        </button>
+        <button id="btn-header-settings" type="button" aria-label="Settings" data-tip="Open Profile & Settings" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2-PANE WORKSPACE -->
+    <div class="flex-1 flex min-h-0 overflow-hidden relative">
+      <!-- SIDEBAR -->
+      <aside id="sidebar" class="w-full md:w-80 lg:w-84 bg-[#091229]/95 border-r border-slate-800/90 flex flex-col shrink-0 z-20 absolute md:static inset-0">
+        <div class="p-3 space-y-2 border-b border-slate-800/80 shrink-0">
+          <div id="sidebar-nav-tabs" class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-950/90 border border-slate-800">
+            <button type="button" data-nav="saved" data-active="true" class="nav-tab tab-pill py-1.5 rounded-xl text-[11px] font-extrabold">Saved <span id="badge-tab-saved" class="hidden ml-0.5 px-1 rounded-full bg-cyan-400 text-slate-950 text-[9px] font-black">0</span></button>
+            <button type="button" data-nav="people" data-active="false" class="nav-tab tab-pill py-1.5 rounded-xl text-[11px] font-extrabold">People <span id="badge-tab-people" class="hidden ml-0.5 px-1 rounded-full bg-cyan-400 text-slate-950 text-[9px] font-black">0</span></button>
+            <button type="button" data-nav="groups" data-active="false" class="nav-tab tab-pill py-1.5 rounded-xl text-[11px] font-extrabold">Groups <span id="badge-tab-groups" class="hidden ml-0.5 px-1 rounded-full bg-cyan-400 text-slate-950 text-[9px] font-black">0</span></button>
+            <button type="button" data-nav="vibex" data-active="false" class="nav-tab tab-pill py-1.5 rounded-xl text-[11px] font-extrabold">VibeX</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="sidebar-search" type="search" placeholder="Search people or clubs..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+            <button id="btn-open-create-group" type="button" data-tip="Create a new Brawl Stars-style Club" class="px-3 py-2 rounded-xl vibe-btn text-slate-950 text-[11px] font-black shrink-0">+ Group</button>
+          </div>
+        </div>
+
+        <div id="sidebar-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5"></div>
+
+        <!-- PROFILE FOOTER -->
+        <button id="me-profile-card" type="button" data-tip="Edit Profile, Bio & Wallpaper" class="p-3 bg-slate-950/80 hover:bg-slate-900 border-t border-slate-800 flex items-center gap-2.5 text-left shrink-0 safe-bottom transition">
+          <div id="me-avatar" class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs text-white shrink-0 bg-cyan-500">U</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-extrabold text-white truncate flex items-center gap-1.5">
+              <span id="me-name">Member</span>
+              <span id="me-role-badge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-black">Owner</span>
+            </div>
+            <div id="me-handle" class="text-[10px] text-cyan-300 truncate">@user</div>
+          </div>
+          <span class="text-[10px] font-bold text-slate-400 shrink-0">Settings</span>
+        </button>
+      </aside>
+
+      <!-- CHAT STAGE -->
+      <section id="chat-stage" class="flex-1 flex flex-col min-w-0 wp-midnight">
+        <div id="thread-empty" class="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-3">
+          <div id="empty-logo-slot" class="flex flex-col items-center justify-center"></div>
+          <p class="text-xs text-slate-400 max-w-xs">Select a friend, join a Club by 6-char code, or chat with VibeX AI from the sidebar.</p>
+        </div>
+
+        <div id="thread-active" class="hidden flex-1 flex flex-col min-h-0">
+          <!-- THREAD HEADER -->
+          <div class="h-14 px-3 bg-[#081229]/95 border-b border-slate-800/90 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <button id="btn-back-list" type="button" aria-label="Back" class="md:hidden p-1.5 rounded-lg bg-slate-900 text-slate-300">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <div id="thread-avatar" class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs text-white shrink-0 bg-cyan-600">C</div>
+              <div class="min-w-0">
+                <div id="thread-title" class="text-xs font-extrabold text-white truncate">Chat</div>
+                <div id="thread-subtitle" class="text-[10px] text-cyan-300 truncate">Online</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="btn-voice-call" type="button" aria-label="Voice Call" data-tip="Start HD Voice Call" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-800">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </button>
+              <button id="btn-video-call" type="button" aria-label="Video Call" data-tip="Start HD Video Call" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-800">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+              </button>
+              <button id="btn-save-contact" type="button" aria-label="Save Contact" data-tip="Pin or unpin in Saved" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-800">
+                <svg id="icon-save-star" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </button>
+              <button id="btn-block-peer" type="button" aria-label="Block User" data-tip="Block or unblock user" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-rose-300 border border-slate-800">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+              </button>
+              <button id="btn-manage-group" type="button" aria-label="Manage Group" data-tip="Manage Club settings & members" class="hidden relative p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-800">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span id="manage-req-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">0</span>
+              </button>
+              <button id="btn-thread-search" type="button" aria-label="Search Chat" data-tip="Search messages in this chat" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </button>
+              <button id="btn-toggle-select" type="button" aria-label="Multi-Select" data-tip="Select multiple messages to delete" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- PINNED MESSAGE BANNER -->
+          <div id="pinned-banner" class="hidden px-3 py-2 bg-cyan-500/10 border-b border-cyan-400/25 flex items-center justify-between gap-2 shrink-0">
+            <button id="btn-jump-pin" type="button" class="min-w-0 flex-1 text-left">
+              <div class="text-[9px] font-black uppercase tracking-wider text-cyan-300">Pinned Message</div>
+              <div id="pinned-banner-text" class="text-xs text-slate-200 truncate"></div>
+            </button>
+            <button id="btn-unpin-msg" type="button" class="px-2 py-1 rounded-lg bg-slate-800/80 text-[10px] font-bold text-slate-300 hover:text-white shrink-0">Unpin</button>
+          </div>
+
+          <!-- IN-THREAD SEARCH BAR -->
+          <div id="thread-search-bar" class="hidden px-3 py-2 bg-slate-950/90 border-b border-slate-800 flex items-center gap-2 shrink-0">
+            <input id="thread-search-input" type="search" placeholder="Filter messages..." class="flex-1 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+            <button id="btn-close-thread-search" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-[11px] font-bold text-slate-300">Close</button>
+          </div>
+
+          <!-- BULK DELETE BAR -->
+          <div id="bulk-action-bar" class="hidden px-3 py-2 bg-rose-500/15 border-b border-rose-500/35 flex items-center justify-between gap-2 shrink-0">
+            <span id="bulk-count" class="text-xs font-extrabold text-rose-200">0 selected</span>
+            <div class="flex items-center gap-2">
+              <button id="btn-bulk-cancel" type="button" class="px-3 py-1 rounded-xl bg-slate-800 text-[11px] font-bold text-slate-200">Cancel</button>
+              <button id="btn-bulk-delete" type="button" class="px-3 py-1 rounded-xl bg-rose-600 text-[11px] font-black text-white">Delete Selected</button>
+            </div>
+          </div>
+
+          <!-- UPLOAD PROGRESS BAR -->
+          <div id="upload-progress-bar" class="hidden px-3 py-2 bg-cyan-500/15 border-b border-cyan-400/35 space-y-1 shrink-0">
+            <div id="upload-progress-text" class="text-[11px] font-bold text-cyan-200">Uploading...</div>
+            <div class="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden"><div id="upload-progress-fill" class="h-full bg-cyan-400 transition-all" style="width:0%"></div></div>
+          </div>
+
+          <!-- MESSAGES LIST -->
+          <div id="messages-list" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5 select-text"></div>
+
+          <!-- COMPOSER AREA -->
+          <div class="p-2.5 sm:p-3 bg-[#081229]/95 border-t border-slate-800/90 shrink-0 safe-bottom space-y-2">
+            <div id="owner-only-notice" class="hidden text-center py-2 text-xs font-bold text-amber-300">Only Website Owners can post in Announcements.</div>
+            <div id="muted-notice" class="hidden text-center py-2 text-xs font-bold text-rose-300">You are currently muted by a Website Owner.</div>
+
+            <!-- REPLY PREVIEW BAR -->
+            <div id="reply-preview-bar" class="hidden px-3 py-2 rounded-xl bg-slate-900/90 border-l-4 border-cyan-400 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div id="reply-preview-label" class="text-[10px] font-black text-cyan-300 uppercase">Replying</div>
+                <div id="reply-preview-text" class="text-xs text-slate-300 truncate"></div>
+              </div>
+              <button id="btn-cancel-reply" type="button" class="p-1 text-slate-400 hover:text-white text-sm font-bold">&times;</button>
+            </div>
+
+            <div id="voice-recorder-ui" class="hidden p-2.5 rounded-2xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs font-extrabold text-rose-200">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+                <span>Recording</span>
+                <span id="voice-timer" class="font-mono text-white">0:00</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-voice-discard" type="button" class="px-3 py-1 rounded-xl bg-slate-800 text-[11px] font-bold text-slate-300">Discard</button>
+                <button id="btn-voice-send" type="button" class="px-3 py-1 rounded-xl bg-emerald-500 text-slate-950 text-[11px] font-black">Send</button>
+              </div>
+            </div>
+
+            <form id="message-form" class="flex items-center gap-1.5 sm:gap-2">
+              <input id="photo-input" type="file" accept="image/*" class="hidden" />
+              <input id="video-input" type="file" accept="video/*" class="hidden" />
+              <button id="btn-attach-photo" type="button" aria-label="Photo" data-tip="Send a compressed photo" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-cyan-300 shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </button>
+              <button id="btn-attach-video" type="button" aria-label="Video" data-tip="Send a video up to 15 MB" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-blue-300 shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+              </button>
+              <button id="btn-mic-record" type="button" aria-label="Voice Note" data-tip="Record a voice note" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-teal-300 shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+              </button>
+              <input id="message-input" type="text" autocomplete="off" placeholder="Write a message..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+              <button id="btn-send-msg" type="submit" aria-label="Send" class="px-4 py-2.5 rounded-xl vibe-btn text-slate-950 text-xs font-black shrink-0">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- FIRST-TIME OAUTH PROFILE MODAL -->
+  <div id="modal-oauth-profile" class="hidden fixed inset-0 z-[1250] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="oauth-profile-form" class="w-full max-w-sm glass-card rounded-3xl p-5 shadow-2xl space-y-3.5" novalidate>
+      <div>
+        <h3 class="text-sm font-black text-white">Confirm Your VIBELINE Name</h3>
+        <p class="text-[11px] text-slate-400 mt-0.5">We pulled your account name. Keep it or customize it below.</p>
+      </div>
+      <div id="oauth-edit-error" class="hidden p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-[11px] font-bold text-rose-200"></div>
+      <div>
+        <label class="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Display Name</label>
+        <input id="oauth-edit-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+      </div>
+      <div>
+        <label class="block text-[10px] font-extrabold uppercase text-cyan-300 mb-1">@Username</label>
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-cyan-400">@</span>
+          <input id="oauth-edit-username" type="text" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+        </div>
+      </div>
+      <div class="flex gap-2 justify-end pt-1">
+        <button id="btn-oauth-keep" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Keep Name</button>
+        <button type="submit" class="px-4 py-2 rounded-xl vibe-btn text-slate-950 text-xs font-black">Save Profile</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- FORGOT PASSWORD MODAL -->
+  <div id="modal-forgot" class="hidden fixed inset-0 z-[1000] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">Reset Password / Alert Owners</h3>
+        <button id="btn-close-forgot" type="button" class="p-1 text-slate-400 hover:text-white">&times;</button>
+      </div>
+      <input id="forgot-email-input" type="email" placeholder="Your email address" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+      <input id="forgot-handle-input" type="text" placeholder="@username (optional)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+      <input id="forgot-note-input" type="text" placeholder="Short note for owners (optional)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+      <label class="flex items-center gap-2 text-xs text-slate-300">
+        <input id="forgot-send-email-chk" type="checkbox" checked class="accent-cyan-400" />
+        <span>Also send Firebase reset link to my email</span>
+      </label>
+      <button id="btn-submit-forgot" type="button" class="w-full py-2.5 rounded-xl vibe-btn text-slate-950 text-xs font-black">Send Reset &amp; Alert Owners</button>
+    </div>
+  </div>
+
+  <!-- CREATE CLUB MODAL -->
+  <div id="modal-create-group" class="hidden fixed inset-0 z-[1000] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">Create New Club</h3>
+        <button id="btn-close-create-group" type="button" class="p-1 text-slate-400 hover:text-white">&times;</button>
+      </div>
+      <input id="cg-name" type="text" placeholder="Club Name" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+      <input id="cg-desc" type="text" placeholder="Short description (optional)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+      <select id="cg-access" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none">
+        <option value="open">Open — Anyone with code joins</option>
+        <option value="invite">Invite Only — Admins approve</option>
+        <option value="closed">Closed — No new joins</option>
+      </select>
+      <div id="cg-accent-picker" class="flex items-center gap-2.5"></div>
+      <button id="btn-submit-create-group" type="button" class="w-full py-2.5 rounded-xl vibe-btn text-slate-950 text-xs font-black">Create Club</button>
+    </div>
+  </div>
+
+  <!-- PROFILE & SETTINGS MODAL -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-[1050] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md glass-card rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">Profile &amp; Settings</h3>
+        <button id="btn-close-settings" type="button" class="p-1 text-slate-400 hover:text-white">&times;</button>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div id="settings-handle" class="text-xs font-black text-cyan-300 truncate">@user</div>
+          <div id="settings-email" class="text-[11px] text-slate-400 truncate">email</div>
+        </div>
+        <button id="btn-copy-handle" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 text-[11px] font-bold text-white shrink-0">Copy @</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div>
+          <label class="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Display Name</label>
+          <input id="settings-name" type="text" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-extrabold uppercase text-cyan-300 mb-1">@Username</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-cyan-400">@</span>
+            <input id="settings-username" type="text" class="w-full pl-8 pr-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">About / Bio</label>
+          <input id="settings-bio" type="text" maxlength="100" placeholder="Hey there! I am using VIBELINE." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-extrabold uppercase text-slate-400 mb-1.5">Avatar Accent</label>
+          <div id="settings-accent-picker" class="flex items-center gap-2.5"></div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-extrabold uppercase text-slate-400 mb-1.5">Chat Wallpaper</label>
+          <div id="wallpaper-picker" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button type="button" data-wp="wp-midnight" class="wp-btn py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[10px] font-bold text-cyan-200">Midnight</button>
+            <button type="button" data-wp="wp-aurora" class="wp-btn py-1.5 rounded-xl bg-teal-950 border border-teal-700/60 text-[10px] font-bold text-teal-200">Aurora Teal</button>
+            <button type="button" data-wp="wp-indigo" class="wp-btn py-1.5 rounded-xl bg-indigo-950 border border-indigo-700/60 text-[10px] font-bold text-indigo-200">Deep Indigo</button>
+            <button type="button" data-wp="wp-pitch" class="wp-btn py-1.5 rounded-xl bg-black border border-slate-700 text-[10px] font-bold text-slate-300">Clean Pitch</button>
+          </div>
+        </div>
+        <button id="btn-save-profile" type="button" class="w-full py-2.5 rounded-xl vibe-btn text-slate-950 text-xs font-black">Save Profile</button>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 space-y-2">
+        <label class="block text-[10px] font-extrabold uppercase text-slate-400">Change Password</label>
+        <div class="flex gap-2">
+          <input id="settings-new-pass" type="password" placeholder="New password (6+ chars)" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+          <button id="btn-change-password" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 shrink-0">Update</button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 space-y-2">
+        <div class="text-[10px] font-extrabold uppercase text-slate-400">Blocked Users</div>
+        <div id="settings-blocked-list" class="space-y-1.5 text-xs text-slate-400"></div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 space-y-2.5">
+        <button id="btn-logout" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-white">Log Out</button>
+        <div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/35 space-y-2">
+          <div class="text-[11px] font-extrabold text-rose-300">Delete Account Permanently</div>
+          <div class="flex gap-2">
+            <input id="delete-confirm-input" type="text" placeholder="Type DELETE" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-rose-500/40 text-xs text-white focus:outline-none" />
+            <button id="btn-delete-account" type="button" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-black text-white">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHOTO LIGHTBOX -->
+  <div id="modal-lightbox" class="hidden fixed inset-0 z-[1400] bg-black/95 flex items-center justify-center p-4">
+    <button id="btn-close-lightbox" type="button" class="absolute top-4 right-4 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold border border-slate-700">Close</button>
+    <img id="lightbox-img" src="" alt="Full Photo" class="max-w-full max-h-[88dvh] rounded-2xl object-contain shadow-2xl" />
+  </div>
+
+  <!-- ADMIN PIN MODAL -->
+  <div id="modal-admin-pin" class="hidden fixed inset-0 z-[1150] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="admin-pin-form" class="w-full max-w-xs glass-card rounded-3xl p-5 shadow-2xl space-y-3.5" novalidate>
+      <h3 class="text-sm font-black text-amber-300">Owner Admin PIN</h3>
+      <div id="admin-pin-error" class="hidden p-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-[11px] font-bold text-rose-200"></div>
+      <div class="relative">
+        <input id="admin-pin-input" type="password" inputmode="numeric" placeholder="Enter PIN" class="w-full pl-3.5 pr-12 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none" />
+        <button id="btn-toggle-pin-vis" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-300 text-[10px] font-bold">Show</button>
+      </div>
+      <div class="flex gap-2 justify-end">
+        <button id="btn-cancel-pin" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">Unlock</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 5-TAB OWNER ADMIN MODAL -->
+  <div id="adminModal" class="hidden fixed inset-0 z-[1100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-2xl glass-card rounded-3xl p-4 sm:p-5 shadow-2xl max-h-[92dvh] flex flex-col space-y-3.5 border-amber-400/35">
+      <div class="flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-black text-white">VIBELINE Owner Admin</h3>
+          <span class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 text-[10px] font-black">3-Owner Lock</span>
+        </div>
+        <button id="btn-close-admin" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-5 gap-1 p-1 rounded-2xl bg-slate-950/90 border border-slate-800 shrink-0">
+        <button type="button" data-admin-tab="overview" data-active="true" class="tab-pill py-1.5 rounded-xl text-[10px] sm:text-[11px] font-extrabold">Overview</button>
+        <button type="button" data-admin-tab="users" data-active="false" class="tab-pill py-1.5 rounded-xl text-[10px] sm:text-[11px] font-extrabold">Users</button>
+        <button type="button" data-admin-tab="groups" data-active="false" class="tab-pill py-1.5 rounded-xl text-[10px] sm:text-[11px] font-extrabold">Groups</button>
+        <button type="button" data-admin-tab="alerts" data-active="false" class="tab-pill py-1.5 rounded-xl text-[10px] sm:text-[11px] font-extrabold">Alerts <span id="admin-alerts-badge" class="text-rose-400"></span></button>
+        <button type="button" data-admin-tab="settings" data-active="false" class="tab-pill py-1.5 rounded-xl text-[10px] sm:text-[11px] font-extrabold">Security</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto pr-1 space-y-3">
+        <section id="adminPanelOverview" class="space-y-3">
+          <div id="adminStatsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+            <div id="admin-diag-status" class="text-xs font-semibold text-cyan-200">Diagnostics ready</div>
+            <div class="flex gap-2">
+              <button type="button" data-admin-action="ping" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Ping ms</button>
+              <button type="button" data-admin-action="reconnect" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-xs font-bold text-cyan-200">Reconnect</button>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+            <div class="text-xs font-extrabold text-white">Global Announcement Banner</div>
+            <input id="admin-ann-input" type="text" placeholder="Type announcement..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+            <div class="flex gap-2">
+              <button type="button" data-admin-action="broadcast" class="px-3.5 py-1.5 rounded-xl vibe-btn text-slate-950 text-xs font-black">Publish</button>
+              <button type="button" data-admin-action="clear-ann" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Clear</button>
+            </div>
+          </div>
+          <label class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <div class="text-xs font-extrabold text-white">Read-Only Maintenance Mode</div>
+              <div class="text-[11px] text-slate-400">Pauses messaging for non-owners.</div>
+            </div>
+            <input id="admin-maint-toggle" type="checkbox" class="w-4 h-4 accent-amber-400" />
+          </label>
+        </section>
+
+        <section id="adminPanelUsers" class="hidden space-y-2.5">
+          <input id="admin-user-search" type="search" placeholder="Search users by name, @handle, or email..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+          <div id="adminUsersList" class="space-y-2"></div>
+        </section>
+
+        <section id="adminPanelGroups" class="hidden space-y-2.5">
+          <input id="admin-group-search" type="search" placeholder="Search clubs by name or code..." class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+          <div id="adminGroupsList" class="space-y-2"></div>
+        </section>
+
+        <section id="adminPanelAlerts" class="hidden space-y-2">
+          <div id="adminAlertsList" class="space-y-2"></div>
+        </section>
+
+        <section id="adminPanelSettings" class="hidden space-y-3">
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+            <div class="text-xs font-extrabold text-white">Change Owner Admin PIN</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="admin-cur-pin" type="password" placeholder="Current PIN" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+              <input id="admin-new-pin" type="password" placeholder="New PIN" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+              <input id="admin-cfm-pin" type="password" placeholder="Confirm PIN" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+            </div>
+            <button type="button" data-admin-action="save-pin" class="px-4 py-1.5 rounded-xl vibe-btn text-slate-950 text-xs font-black">Save PIN</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <div class="text-xs font-extrabold text-white">Upload Exact Logo PNG</div>
+              <div class="text-[11px] text-slate-400">Syncs live across all devices (&lt;280KB).</div>
+            </div>
+            <div class="flex gap-2">
+              <input id="admin-logo-file" type="file" accept="image/*" class="hidden" />
+              <button type="button" data-admin-action="upload-logo" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-200 text-xs font-bold">Upload PNG</button>
+              <button type="button" data-admin-action="reset-logo" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Reset SVG</button>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/35 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold text-rose-300">Lock Admin Panel</div>
+              <div class="text-[11px] text-rose-200/80">Clears unlocked session and requires PIN next time.</div>
+            </div>
+            <button type="button" data-admin-action="lock-admin" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-black text-white shrink-0">Lock Panel</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4-TAB MANAGE GROUP MODAL -->
+  <div id="manageGroupModal" class="hidden fixed inset-0 z-[1100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg glass-card rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90dvh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <div class="min-w-0">
+          <h3 id="mg-title" class="text-sm font-extrabold text-white truncate">Manage Group</h3>
+          <div id="mg-subtitle" class="text-[11px] text-cyan-300 font-semibold">Club Settings</div>
+        </div>
+        <button id="btn-close-mg" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white">&times;</button>
+      </div>
+      <div id="mg-tabs-bar" class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-slate-900/90 border border-slate-800 shrink-0">
+        <button type="button" data-mg-tab="controls" data-active="true" class="mg-tab tab-pill py-2 rounded-xl text-[11px] font-extrabold">Controls</button>
+        <button type="button" data-mg-tab="reqs" data-active="false" class="mg-tab tab-pill py-2 rounded-xl text-[11px] font-extrabold">Requests <span id="mg-reqs-count" class="text-rose-400"></span></button>
+        <button type="button" data-mg-tab="members" data-active="false" class="mg-tab tab-pill py-2 rounded-xl text-[11px] font-extrabold">Members</button>
+        <button type="button" data-mg-tab="info" data-active="false" class="mg-tab tab-pill py-2 rounded-xl text-[11px] font-extrabold">Info</button>
+      </div>
+      <div id="mg-body" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- CUSTOM PROMPT MODAL -->
+  <div id="customPromptModal" class="hidden fixed inset-0 z-[1200] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="custom-prompt-form" class="w-full max-w-sm glass-card rounded-3xl p-5 shadow-2xl space-y-3.5" novalidate>
+      <h3 id="cp-title" class="text-sm font-extrabold text-white">Edit Value</h3>
+      <p id="cp-desc" class="text-xs text-slate-400"></p>
+      <input id="cp-input" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none" />
+      <div class="flex gap-2 justify-end">
+        <button id="btn-cp-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl vibe-btn text-slate-950 text-xs font-black">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- INCOMING CALL OVERLAY -->
+  <div id="incoming-call-overlay" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[1350] w-[92%] max-w-sm glass-card rounded-3xl p-4 shadow-2xl border-cyan-400/50">
+    <div class="flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">Incoming Call</div>
+        <div id="incoming-call-name" class="text-sm font-black text-white truncate">Caller</div>
+        <div id="incoming-call-type" class="text-[11px] text-slate-300">HD Video Call</div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-decline-call" type="button" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">Decline</button>
+        <button id="btn-accept-call" type="button" class="px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black">Accept</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVE HD WEBRTC CALL + SCREEN SHARE AUDIO MIXER + LIVE STAGE BOARD -->
+  <div id="callOverlay" class="hidden fixed inset-0 z-[1300] bg-[#040916] flex flex-col safe-top safe-bottom">
+    <div class="h-14 px-4 bg-[#081226]/90 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+      <div class="min-w-0">
+        <div id="call-title" class="text-sm font-extrabold text-white truncate">HD Call</div>
+        <div id="call-status" class="text-[11px] font-semibold text-cyan-300">Connecting...</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="call-quality-select" class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold text-cyan-200 focus:outline-none">
+          <option value="1080">1080p</option>
+          <option value="720" selected>720p</option>
+          <option value="480">480p</option>
+        </select>
+        <button id="btn-call-shield" type="button" aria-label="Privacy Shield" class="p-2 rounded-xl bg-slate-800 text-cyan-300 border border-slate-700">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="screen-share-bar" class="hidden px-3 py-2 bg-cyan-500/15 border-b border-cyan-400/35 flex items-center justify-between gap-2 flex-wrap shrink-0 text-[11px]">
+      <div class="flex items-center gap-2 font-extrabold text-cyan-200">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Sharing Screen (Low-Lag) &bull; Mic Boosted</span>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <div id="screen-audio-controls" class="hidden flex items-center gap-1.5 bg-slate-900/90 px-2 py-1 rounded-xl border border-slate-700">
+          <button id="btn-screen-audio-mute" type="button" class="text-[10px] font-bold text-teal-300 px-1">Tab Audio ON</button>
+          <input id="screen-audio-vol" type="range" min="0" max="100" value="40" class="w-20 accent-cyan-400" />
+        </div>
+        <button id="btn-stop-screen" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-extrabold">Stop Share</button>
+      </div>
+    </div>
+
+    <div class="flex-1 relative flex items-center justify-center overflow-hidden p-3">
+      <video id="remote-video" autoplay playsinline webkit-playsinline class="w-full h-full object-contain rounded-2xl bg-slate-950"></video>
+      <video id="local-video" autoplay muted playsinline webkit-playsinline class="absolute bottom-4 right-4 w-32 sm:w-44 aspect-video object-cover rounded-2xl border-2 border-cyan-400/50 bg-slate-900 shadow-2xl"></video>
+      <div id="stage-board-wrap" class="hidden absolute inset-3 z-20 glass-card rounded-2xl flex flex-col overflow-hidden">
+        <div class="px-3 py-2 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+          <div class="text-xs font-extrabold text-cyan-300">iPad Live Stage Board</div>
+          <div class="flex items-center gap-1.5">
+            <input id="stage-color" type="color" value="#2dd4bf" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer" />
+            <input id="stage-photo-input" type="file" accept="image/*" class="hidden" />
+            <button id="btn-stage-photo" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-white">Add Photo</button>
+            <button id="btn-stage-clear" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-amber-300">Clear</button>
+            <button id="btn-stage-close" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-[11px] font-bold text-white">Stop Board</button>
+          </div>
+        </div>
+        <canvas id="stage-canvas" width="1280" height="720" class="flex-1 w-full h-full bg-[#070d1f] touch-none cursor-crosshair"></canvas>
+      </div>
+    </div>
+
+    <div class="p-4 bg-[#081226]/95 border-t border-slate-800 flex items-center justify-center gap-2.5 flex-wrap shrink-0">
+      <button id="btn-call-mute" type="button" aria-label="Mute Mic" class="p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+      </button>
+      <button id="btn-call-cam" type="button" aria-label="Toggle Camera" class="p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+      </button>
+      <button id="btn-call-flip" type="button" aria-label="Flip Camera" class="p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      </button>
+      <button id="btn-call-screen" type="button" aria-label="Share Screen" class="p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-400/35">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </button>
+      <button id="btn-call-stage" type="button" aria-label="Live Stage Board" class="p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-teal-300 border border-teal-400/35">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+      </button>
+      <button id="btn-call-end" type="button" aria-label="End Call" class="p-3 px-5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth, setPersistence, browserLocalPersistence, inMemoryPersistence,
+      onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      signInWithPopup, GoogleAuthProvider, OAuthProvider, signOut,
+      sendPasswordResetEmail, updatePassword, deleteUser
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      initializeFirestore, doc, getDoc, setDoc, deleteDoc,
+      collection, addDoc, getDocs, query, where, onSnapshot,
+      serverTimestamp, arrayUnion, arrayRemove, getCountFromServer,
+      runTransaction, enableNetwork
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const MY_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBq-FSpmB_Tbde2y2iS7JRVhOpbjEI5HE8",
+      authDomain: "vibeline-334bf.firebaseapp.com",
+      projectId: "vibeline-334bf",
+      storageBucket: "vibeline-334bf.firebasestorage.app",
+      messagingSenderId: "100362782656",
+      appId: "1:100362782656:web:2a6c069ba74d632791ea25",
+      measurementId: "G-ZG3EJEKC6H"
+    };
+
+    const app = initializeApp(MY_FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, { experimentalForceLongPolling: true, useFetchStreams: false });
+    setPersistence(auth, browserLocalPersistence).catch(() => setPersistence(auth, inMemoryPersistence).catch(() => {}));
+
+    const VIBELINE_OWNERS = Object.freeze([
+      'nithin270413@gmail.com',
+      'jpranavsspt@gmail.com',
+      'yuganris123@gmail.com'
+    ]);
+    const DEFAULT_PIN = '2704';
+    const ACCENTS = ['#2563eb', '#06b6d4', '#14b8a6', '#6366f1', '#10b981', '#8b5cf6'];
+    const REACTIONS = ['👍', '❤️', '😂', '😮', '🔥'];
+    const MAX_VIDEO_BYTES = 15 * 1024 * 1024;
+    const CHUNK_CHARS = 700000;
+    const AUTO_LOAD_VIDEO_BYTES = 2 * 1024 * 1024;
+    const MAX_INLINE_IMAGE_CHARS = 280000;
+    const MAX_INLINE_AUDIO_CHARS = 650000;
+    const SYSTEM_GROUPS = ['feedback', 'announcements'];
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const normEmail = (v) => String(typeof v === 'string' ? v : (v?.email || '')).trim().toLowerCase();
+    const emailLockKey = (em) => normEmail(em).replace(/[^a-z0-9@._-]/g, '_');
+    const isOwner = (v) => { const e = normEmail(v); return e.length > 0 && VIBELINE_OWNERS.includes(e); };
+    const cleanHandle = (v = '') => String(v).replace(/^@+/, '').replace(/[^a-zA-Z0-9_]/g, '').toLowerCase().slice(0, 20);
+    const dmIdFor = (a, b) => [a, b].sort().join('__');
+    const genCode = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+    const displayNameOf = (u) => u?.displayName || u?.name || 'Member';
+    const isBanned = (uid, u) => !!(u?.banned || state.bansMap?.[uid]) && !isOwner(u);
+    const memberIdsOf = (g) => Array.isArray(g?.members) ? g.members : (g?.members && typeof g.members === 'object' ? Object.keys(g.members).filter((k) => g.members[k]) : []);
+    const adminIdsOf = (g) => Array.isArray(g?.admins) ? g.admins : (g?.admins && typeof g.admins === 'object' ? Object.keys(g.admins).filter((k) => g.admins[k]) : []);
+    const fmtSize = (b = 0) => b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+    const isOnline = (u) => {
+      const ms = u?.lastSeen?.toMillis ? u.lastSeen.toMillis() : (typeof u?.lastSeen === 'number' ? u.lastSeen : 0);
+      return ms > 0 && Date.now() - ms < 95000;
+    };
+    const safeLS = {
+      get: (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } },
+      set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+      del: (k) => { try { localStorage.removeItem(k); } catch {} }
+    };
+
+    function getRibbonSvg(p = 'vl', cls = 'w-32 h-24') {
+      return '<svg class="' + cls + '" viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="VIBELINE Logo">'
+        + '<defs>'
+        + '<filter id="' + p + '-glow" x="-18%" y="-18%" width="136%" height="145%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#19c7f5" flood-opacity="0.32"/></filter>'
+        + '<linearGradient id="' + p + '-arch" x1="18" y1="62" x2="88" y2="88" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#6366f1"/><stop offset="52%" stop-color="#2563eb"/><stop offset="100%" stop-color="#2dd4bf"/></linearGradient>'
+        + '<linearGradient id="' + p + '-vleg" x1="28" y1="66" x2="146" y2="26" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#6366f1"/><stop offset="44%" stop-color="#2563eb"/><stop offset="86%" stop-color="#1ad1f5"/><stop offset="100%" stop-color="#2dd4bf"/></linearGradient>'
+        + '<linearGradient id="' + p + '-lback" x1="146" y1="22" x2="122" y2="118" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#2563eb"/></linearGradient>'
+        + '<linearGradient id="' + p + '-lfront" x1="145" y1="42" x2="196" y2="112" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#2dd4bf"/><stop offset="50%" stop-color="#1dc4f0"/><stop offset="100%" stop-color="#4df7d6"/></linearGradient>'
+        + '</defs>'
+        + '<g filter="url(#' + p + '-glow)">'
+        + '<path d="M22 76 C14 48, 34 28, 56 32 C76 35, 86 56, 79 80 C76 89, 71 96, 68 100 C66 86, 60 66, 48 58 C37 51, 26 60, 22 76 Z" fill="url(#' + p + '-arch)"/>'
+        + '<path d="M31 74 C36 60, 44 58, 50 70 L66 105 C71 116, 82 117, 89 104 L126 30 C134 15, 152 14, 162 24 C150 25, 141 33, 134 48 L98 118 C86 139, 58 138, 47 116 L31 82 C29 79, 29 76, 31 74 Z" fill="url(#' + p + '-vleg)"/>'
+        + '<path d="M142 20 C158 16, 172 30, 166 50 L142 108 C137 120, 145 128, 158 128 L142 132 C123 132, 114 116, 121 97 L146 39 C150 30, 146 23, 142 20 Z" fill="url(#' + p + '-lback)"/>'
+        + '<path d="M149 46 C154 36, 164 38, 161 52 L141 102 C136 114, 144 122, 159 122 C176 122, 191 114, 198 96 C203 114, 192 135, 162 135 C132 135, 118 119, 126 98 L149 46 Z" fill="url(#' + p + '-lfront)"/>'
+        + '</g></svg>';
+    }
+
+    const state = {
+      user: null, profile: null, usersMap: {}, bansMap: {}, groups: [], allRequests: [], alerts: [],
+      totalMsgCount: 0, config: { announcement: '', maintenanceMode: false, adminPin: DEFAULT_PIN, logoDataUrl: '' },
+      activeNav: 'saved', activeThread: null, messages: [], lastMsgsSig: '', lastSidebarSig: '',
+      unsubs: [], msgUnsub: null, typingUnsub: null, pinUnsub: null, callUnsub: null, sigUnsub: null, presenceInt: null,
+      isCreatingAccount: false, pendingOAuthSignIn: false, authMode: 'signin',
+      selectedAccent: ACCENTS[1], cgAccent: ACCENTS[0], settingsAccent: ACCENTS[1],
+      wallpaper: safeLS.get('vl_wallpaper') || 'wp-midnight',
+      notifEnabled: true, privacyShield: false, selectMode: false, selectedMsgIds: new Set(),
+      replyTo: null, pinnedMsg: null, typingNames: [], typingTimer: null,
+      unreadCounts: {}, seenNotifIds: new Set(), notifInitialized: false, notifBannerTimer: null,
+      mgTab: 'controls', mgGroupId: null, adminTab: 'overview',
+      adminUnlocked: sessionStorage.getItem('vl_admin_unlocked') === '1',
+      confirmTimers: {}, promptCb: null,
+      vibexMsgs: [{ id: 'vx0', sender: 'vibex', text: 'Welcome to VibeX! Try math ("25 * 48"), equations ("solve 2x + 5 = 17"), units ("10 km to miles", "30 c to f", "70 kg to lbs"), or "wiki Mars".', ts: Date.now() }],
+      mediaRecorder: null, activeVoiceMime: 'audio/mp4', voiceChunks: [], voiceTimerInt: null, voiceSeconds: 0,
+      mediaBlobCache: new Map(), mediaLoading: new Set(),
+      pc: null, localStream: null, screenStream: null, stageStream: null,
+      mixCtx: null, micGainNode: null, screenGainNode: null, screenAudioMuted: false,
+      activeCallId: null, isCaller: false, micMuted: false, camOff: false, facingMode: 'user',
+      wakeLock: null, pendingIce: [], lastRenegOfferSeq: 0, lastRenegAnswerSeq: 0, isSharingScreen: false
+    };
+
+    function applyWallpaper() {
+      const stage = $('chat-stage');
+      if (stage) stage.className = 'flex-1 flex flex-col min-w-0 ' + state.wallpaper;
+    }
+    applyWallpaper();
+
+    function setSyncStatus(mode) {
+      const dot = $('sync-dot'), txt = $('sync-text');
+      if (!dot || !txt) return;
+      if (mode === 'live') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        txt.textContent = 'Live Sync'; txt.className = 'text-[10px] font-bold text-emerald-300';
+      } else if (mode === 'reconnecting') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+        txt.textContent = 'Reconnecting...'; txt.className = 'text-[10px] font-bold text-amber-300';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        txt.textContent = 'Connecting...'; txt.className = 'text-[10px] font-bold text-slate-400';
+      }
+    }
+
+    function toast(msg, type = 'info') {
+      const el = document.createElement('div');
+      const cls = type === 'err' ? 'bg-rose-950/95 border-rose-500/50 text-rose-100'
+        : type === 'ok' ? 'bg-emerald-950/95 border-emerald-400/50 text-emerald-100'
+        : 'bg-slate-900/95 border-cyan-400/45 text-cyan-50';
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-2xl border text-xs font-bold shadow-xl backdrop-blur-md text-center ' + cls;
+      el.textContent = msg;
+      $('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function setUploadProgress(show, label = '', pct = 0) {
+      $('upload-progress-bar').classList.toggle('hidden', !show);
+      if (show) {
+        $('upload-progress-text').textContent = label;
+        $('upload-progress-fill').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      }
+    }
+
+    function playChime() {
+      if (!state.notifEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(740, ctx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(1040, ctx.currentTime + 0.12);
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+        o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.25);
+      } catch {}
+    }
+
+    function copyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        toast(`Copied: ${text}`, 'ok');
+      } catch { toast('Copy failed', 'err'); }
+    }
+
+    function updateUnreadBadges() {
+      const total = Object.values(state.unreadCounts).reduce((a, b) => a + b, 0);
+      document.title = total > 0 ? `(${total}) VIBELINE` : 'VIBELINE — Match the Vibe, Lock the Line.';
+      const savedIds = state.profile?.savedContacts || [];
+      let cSaved = 0, cPeople = 0, cGroups = 0;
+      Object.entries(state.unreadCounts).forEach(([tid, cnt]) => {
+        if (!cnt) return;
+        if (tid.includes('__')) {
+          const peer = tid.split('__').find((x) => x !== state.user?.uid);
+          if (savedIds.includes(peer)) cSaved += cnt;
+          cPeople += cnt;
+        } else cGroups += cnt;
+      });
+      [['badge-tab-saved', cSaved], ['badge-tab-people', cPeople], ['badge-tab-groups', cGroups]].forEach(([id, n]) => {
+        const el = $(id); if (!el) return;
+        el.textContent = n > 9 ? '9+' : String(n);
+        el.classList.toggle('hidden', n === 0);
+      });
+    }
+
+    function showNotifBanner(title, body, threadObj) {
+      if (!state.notifEnabled) return;
+      playChime();
+      $('notif-avatar').textContent = (title || 'V')[0].toUpperCase();
+      $('notif-title').textContent = title;
+      $('notif-body').textContent = body || 'Sent a media message';
+      const bn = $('notif-banner');
+      bn.classList.remove('hidden');
+      bn.onclick = () => { bn.classList.add('hidden'); openThread(threadObj); };
+      clearTimeout(state.notifBannerTimer);
+      state.notifBannerTimer = setTimeout(() => bn.classList.add('hidden'), 4200);
+    }
+
+    function pingPresenceNow() {
+      if (!state.user || document.visibilityState !== 'visible') return;
+      setDoc(doc(db, 'vl_users', state.user.uid), { online: true, lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
+    }
+
+    async function forceReconnectSync(showToast = true) {
+      if (!state.user) return;
+      setSyncStatus('reconnecting');
+      const t0 = performance.now();
+      try {
+        await enableNetwork(db).catch(() => {});
+        startRealtimeSync();
+        if (state.activeThread && state.activeThread.type !== 'vibex') attachThreadListener(state.activeThread);
+        await getDoc(doc(db, 'vl_config', 'site'));
+        const ms = Math.max(1, Math.round(performance.now() - t0));
+        setSyncStatus('live');
+        if (showToast) toast(`Live Sync reconnected (${ms} ms)`, 'ok');
+      } catch (err) {
+        setSyncStatus('reconnecting');
+        if (showToast) toast(`Reconnect failed: ${err?.message || 'Offline'}`, 'err');
+      }
+    }
+
+    $('sync-status-btn').addEventListener('click', () => forceReconnectSync(true));
+    window.addEventListener('offline', () => { if (state.user) setSyncStatus('reconnecting'); });
+    window.addEventListener('online', () => { if (state.user) { enableNetwork(db).catch(() => {}); forceReconnectSync(false); } });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.user) { enableNetwork(db).catch(() => {}); pingPresenceNow(); }
+    });
+
+    function syncAdminVisibility() {
+      const ok = isOwner(state.user);
+      document.querySelectorAll('[data-admin-panel-trigger]').forEach((el) => { el.classList.toggle('hidden', !ok); el.hidden = !ok; });
+      if (!ok) { state.adminUnlocked = false; sessionStorage.removeItem('vl_admin_unlocked'); $('adminModal').classList.add('hidden'); $('modal-admin-pin').classList.add('hidden'); }
+    }
+
+    function openCustomPrompt(title, desc, initialVal, onSave) {
+      $('cp-title').textContent = title; $('cp-desc').textContent = desc; $('cp-input').value = initialVal || '';
+      state.promptCb = onSave; $('customPromptModal').classList.remove('hidden');
+      setTimeout(() => $('cp-input').focus(), 40);
+    }
+    $('btn-cp-cancel').addEventListener('click', () => { $('customPromptModal').classList.add('hidden'); state.promptCb = null; });
+    $('custom-prompt-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const val = $('cp-input').value.trim(), cb = state.promptCb;
+      $('customPromptModal').classList.add('hidden'); state.promptCb = null;
+      if (cb) await cb(val);
+    });
+
+    function handleTwoTap(btn, label, onConfirm) {
+      if (btn.dataset.armed === 'true') {
+        clearTimeout(state.confirmTimers[btn.dataset.ckey]);
+        btn.dataset.armed = 'false'; btn.textContent = label;
+        btn.classList.remove('bg-rose-600', 'text-white');
+        onConfirm();
+      } else {
+        const key = `${btn.dataset.adminAction || btn.dataset.mgAct || 'a'}_${btn.dataset.id || Math.random()}`;
+        btn.dataset.ckey = key; btn.dataset.armed = 'true';
+        btn.textContent = 'Confirm?'; btn.classList.add('bg-rose-600', 'text-white');
+        clearTimeout(state.confirmTimers[key]);
+        state.confirmTimers[key] = setTimeout(() => { btn.dataset.armed = 'false'; btn.textContent = label; btn.classList.remove('bg-rose-600', 'text-white'); }, 4000);
+      }
+    }
+
+    function applyBranding(pngUrl = '') {
+      const url = pngUrl || safeLS.get('vl_custom_logo');
+      const renderSvg = () => {
+        $('hero-logo-slot').innerHTML = getRibbonSvg('hero', 'w-32 h-24') + '<div class="text-2xl tracking-widest mt-1"><span class="vl-wordmark-vibe">VIBE</span><span class="vl-wordmark-line">LINE</span></div>';
+        $('header-logo-slot').innerHTML = getRibbonSvg('hdr', 'w-9 h-7');
+        $('empty-logo-slot').innerHTML = getRibbonSvg('emp', 'w-32 h-24') + '<div class="text-xl tracking-widest mt-1"><span class="vl-wordmark-vibe">VIBE</span><span class="vl-wordmark-line">LINE</span></div>';
+        $('vl-favicon').href = 'data:image/svg+xml,' + encodeURIComponent(getRibbonSvg('fav', '').replace(/\s+/g, ' ').trim());
+      };
+      const renderPng = (src) => {
+        $('hero-logo-slot').innerHTML = '<img src="' + src + '" alt="VIBELINE" class="exact-hero-logo" />';
+        $('header-logo-slot').innerHTML = '<img src="' + src + '" alt="VIBELINE" class="exact-badge-logo" />';
+        $('empty-logo-slot').innerHTML = '<img src="' + src + '" alt="VIBELINE" class="exact-hero-logo max-w-[220px]" />';
+        $('vl-favicon').href = src;
+      };
+      if (url) renderPng(url);
+      else { renderSvg(); const img = new Image(); img.onload = () => renderPng('./logo.png'); img.src = './logo.png'; }
+    }
+    applyBranding();
+
+    // --- 3-Second Long-Press Tooltips ---
+    let lpTimer = null, lpTarget = null, lpStartX = 0, lpStartY = 0, suppressNextClick = false;
+    const hideTip = () => $('tooltip').classList.add('hidden');
+    const clearLP = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } if (lpTarget) { lpTarget.classList.remove('lp-holding'); lpTarget = null; } };
+    document.addEventListener('pointerdown', (e) => {
+      hideTip();
+      const btn = e.target.closest('[data-tip]'); if (!btn) return;
+      lpTarget = btn; lpStartX = e.clientX; lpStartY = e.clientY; btn.classList.add('lp-holding');
+      lpTimer = setTimeout(() => {
+        suppressNextClick = true; btn.classList.remove('lp-holding');
+        const card = $('tooltip'); $('tooltipText').textContent = btn.getAttribute('data-tip'); card.classList.remove('hidden');
+        const r = btn.getBoundingClientRect(), cw = card.offsetWidth || 240, ch = card.offsetHeight || 60;
+        card.style.left = Math.max(10, Math.min(window.innerWidth - cw - 10, r.left + r.width / 2 - cw / 2)) + 'px';
+        card.style.top = ((r.bottom + 10 + ch > window.innerHeight - 10) ? Math.max(10, r.top - ch - 10) : r.bottom + 10) + 'px';
+        lpTimer = null;
+      }, 3000);
+    }, true);
+    document.addEventListener('pointermove', (e) => { if (lpTimer && (Math.abs(e.clientX - lpStartX) > 10 || Math.abs(e.clientY - lpStartY) > 10)) clearLP(); }, true);
+    document.addEventListener('pointerup', clearLP, true);
+    document.addEventListener('pointercancel', clearLP, true);
+    document.addEventListener('click', (e) => { if (suppressNextClick) { e.preventDefault(); e.stopPropagation(); suppressNextClick = false; setTimeout(hideTip, 2600); } }, true);
+
+    // --- Media Helpers ---
+    function b64ToBlobUrl(b64, mime) {
+      const clean = b64.includes(',') ? b64.split(',')[1] : b64;
+      const bin = atob(clean), bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([bytes], { type: mime || 'application/octet-stream' }));
+    }
+    function readAsDataURL(blob) {
+      return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error('Read failed')); fr.readAsDataURL(blob); });
+    }
+    async function compressImageToDataUrl(file) {
+      const src = await readAsDataURL(file);
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Unsupported image format.')); i.src = src; });
+      for (const maxDim of [1024, 720, 560, 420]) {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        for (const q of [0.78, 0.64, 0.5, 0.38]) { const out = c.toDataURL('image/jpeg', q); if (out.length <= MAX_INLINE_IMAGE_CHARS) return out; }
+      }
+      throw new Error('Image too large after compression.');
+    }
+    async function uploadChunkedMedia(blob, mime, kind, fileName = '') {
+      const dataUrl = await readAsDataURL(blob), rawB64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+      const totalChunks = Math.ceil(rawB64.length / CHUNK_CHARS), mediaId = `m_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, written = [];
+      try {
+        for (let i = 0; i < totalChunks; i++) {
+          await setDoc(doc(db, 'vl_media_chunks', mediaId, 'parts', String(i)), { idx: i, data: rawB64.slice(i * CHUNK_CHARS, (i + 1) * CHUNK_CHARS) });
+          written.push(i); setUploadProgress(true, `Uploading ${kind}: ${i + 1}/${totalChunks}`, ((i + 1) / totalChunks) * 100);
+        }
+        await setDoc(doc(db, 'vl_media_chunks', mediaId), { kind, mime, fileName, totalChunks, totalSize: blob.size || 0, senderUid: state.user.uid, createdAt: Date.now() });
+        state.mediaBlobCache.set(mediaId, URL.createObjectURL(blob));
+        return { mediaId, totalChunks, totalSize: blob.size || 0, mime };
+      } catch (err) {
+        for (const idx of written) await deleteDoc(doc(db, 'vl_media_chunks', mediaId, 'parts', String(idx))).catch(() => {});
+        await deleteDoc(doc(db, 'vl_media_chunks', mediaId)).catch(() => {}); throw err;
+      } finally { setUploadProgress(false); }
+    }
+    async function loadChunkedMediaUrl(mediaId, mime) {
+      if (state.mediaBlobCache.has(mediaId)) return state.mediaBlobCache.get(mediaId);
+      if (state.mediaLoading.has(mediaId)) return null;
+      state.mediaLoading.add(mediaId);
+      try {
+        const snap = await getDocs(collection(db, 'vl_media_chunks', mediaId, 'parts'));
+        if (snap.empty) throw new Error('Media unavailable.');
+        const parts = snap.docs.map((d) => d.data()).sort((a, b) => (a.idx || 0) - (b.idx || 0));
+        const url = b64ToBlobUrl(parts.map((p) => p.data || '').join(''), mime);
+        state.mediaBlobCache.set(mediaId, url); return url;
+      } finally { state.mediaLoading.delete(mediaId); }
+    }
+    async function deleteMediaChunks(mediaId) {
+      if (!mediaId) return;
+      try {
+        const snap = await getDocs(collection(db, 'vl_media_chunks', mediaId, 'parts'));
+        for (const d of snap.docs) await deleteDoc(d.ref).catch(() => {});
+        await deleteDoc(doc(db, 'vl_media_chunks', mediaId)).catch(() => {});
+        const cached = state.mediaBlobCache.get(mediaId); if (cached) { URL.revokeObjectURL(cached); state.mediaBlobCache.delete(mediaId); }
+      } catch {}
+    }
+    function pickVoiceMime() {
+      if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+      return ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => { try { return MediaRecorder.isTypeSupported(t); } catch { return false; } }) || '';
+    }
+
+    // --- Username Picker & Atomic Migration ---
+    async function pickAvailableUsername(candidates, uid) {
+      const tried = new Set(), bases = candidates.map((c) => cleanHandle(c)).filter((c) => c.length >= 2);
+      if (!bases.length) bases.push('user');
+      for (const base of bases) {
+        const variants = [base, ...Array.from({ length: 8 }, (_, i) => `${base.slice(0, 18)}${i + 2}`)];
+        for (const cand of variants) {
+          if (tried.has(cand)) continue; tried.add(cand);
+          try { const snap = await getDoc(doc(db, 'vl_usernames', cand)); if (!snap.exists() || snap.data()?.uid === uid) return cand; } catch {}
+        }
+      }
+      return `${bases[0].slice(0, 14)}_${uid.slice(0, 4).toLowerCase()}`;
+    }
+
+    async function migrateUsername(newDisplayName, newHandle, extraPatch = {}) {
+      const uid = state.user.uid, oldHandle = cleanHandle(state.profile?.username || ''), cleanNew = cleanHandle(newHandle);
+      if (!newDisplayName) throw new Error('Display Name cannot be empty.');
+      if (cleanNew.length < 2) throw new Error('Username must be at least 2 characters.');
+      const em = normEmail(state.user.email);
+      await runTransaction(db, async (tx) => {
+        const newRef = doc(db, 'vl_usernames', cleanNew), newDoc = await tx.get(newRef);
+        if (newDoc.exists() && newDoc.data()?.uid && newDoc.data().uid !== uid) throw new Error(`@${cleanNew} is already taken.`);
+        if (oldHandle && oldHandle !== cleanNew) {
+          const oldRef = doc(db, 'vl_usernames', oldHandle), oldDoc = await tx.get(oldRef);
+          if (oldDoc.exists() && oldDoc.data()?.uid === uid) tx.delete(oldRef);
+        }
+        tx.set(newRef, { uid, email: em, username: cleanNew, updatedAt: Date.now() }, { merge: true });
+        if (em) tx.set(doc(db, 'vl_email_locks', emailLockKey(em)), { uid, email: em, username: cleanNew, updatedAt: serverTimestamp() }, { merge: true });
+        tx.set(doc(db, 'vl_users', uid), { displayName: newDisplayName, name: newDisplayName, username: cleanNew, accent: state.settingsAccent || state.profile?.accent || ACCENTS[1], ...extraPatch }, { merge: true });
+      });
+      Object.assign(state.profile, { displayName: newDisplayName, name: newDisplayName, username: cleanNew, ...extraPatch });
+      updateMeUI();
+    }
+
+    // --- Auth UI ---
+    function renderAccentPicker(id, cur, onPick) {
+      const c = $(id); c.innerHTML = '';
+      ACCENTS.forEach((col) => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'w-7 h-7 rounded-full transition ' + (col === cur ? 'ring-2 ring-white scale-110' : 'opacity-75 hover:opacity-100');
+        b.style.backgroundColor = col;
+        b.addEventListener('click', () => { onPick(col); renderAccentPicker(id, col, onPick); });
+        c.appendChild(b);
+      });
+    }
+    renderAccentPicker('auth-accent-picker', state.selectedAccent, (c) => state.selectedAccent = c);
+    renderAccentPicker('cg-accent-picker', state.cgAccent, (c) => state.cgAccent = c);
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      $('tab-signin').dataset.active = mode === 'signin' ? 'true' : 'false';
+      $('tab-signup').dataset.active = mode === 'signup' ? 'true' : 'false';
+      $('signup-extra').classList.toggle('hidden', mode !== 'signup');
+      $('btn-auth-submit').textContent = mode === 'signup' ? 'Create Account' : 'Sign In';
+      $('auth-error-box').classList.add('hidden');
+    }
+    $('tab-signin').addEventListener('click', () => setAuthMode('signin'));
+    $('tab-signup').addEventListener('click', () => setAuthMode('signup'));
+    ['auth-username', 'forgot-handle-input', 'oauth-edit-username', 'settings-username'].forEach((id) => { $(id).addEventListener('input', (e) => { e.target.value = cleanHandle(e.target.value); }); });
+    $('btn-toggle-password').addEventListener('click', () => {
+      const inp = $('auth-password'), show = inp.type === 'password'; inp.type = show ? 'text' : 'password';
+      $('icon-eye-open').classList.toggle('hidden', show); $('icon-eye-closed').classList.toggle('hidden', !show);
+    });
+    const showAuthError = (m) => { $('auth-error-box').textContent = m; $('auth-error-box').classList.remove('hidden'); };
+    function friendlyAuthErr(err) {
+      const c = err?.code || '';
+      if (c === 'auth/email-already-in-use') return 'Email already registered. Switch to Sign In.';
+      if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found') return 'Incorrect email or password.';
+      if (c === 'auth/weak-password') return 'Password must be at least 6 characters.';
+      if (c === 'auth/unauthorized-domain') return 'Add this domain under Firebase Authentication -> Settings -> Authorized domains.';
+      return err?.message || 'Authentication failed.';
+    }
+
+    $('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault(); $('auth-error-box').classList.add('hidden');
+      const email = normEmail($('auth-email').value), pass = $('auth-password').value, username = cleanHandle($('auth-username').value), btn = $('btn-auth-submit');
+      if (username.length < 2) return showAuthError('Please enter your @username (2+ chars).');
+      if (!email || !email.includes('@')) return showAuthError('Please enter a valid email address.');
+      if (!pass || pass.length < 6) return showAuthError('Password must be at least 6 characters.');
+      btn.disabled = true; btn.textContent = state.authMode === 'signup' ? 'Creating Account...' : 'Signing In...';
+      try {
+        if (state.authMode === 'signup') {
+          const displayName = $('auth-name').value.trim(); if (!displayName) return showAuthError('Please enter your Display Name.');
+          state.isCreatingAccount = true;
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          try {
+            await runTransaction(db, async (tx) => {
+              const emRef = doc(db, 'vl_email_locks', emailLockKey(email)), unRef = doc(db, 'vl_usernames', username);
+              const emDoc = await tx.get(emRef), unDoc = await tx.get(unRef);
+              if (emDoc.exists() && emDoc.data()?.uid !== cred.user.uid) throw new Error('Only one user account is allowed per email.');
+              if (unDoc.exists() && unDoc.data()?.uid !== cred.user.uid) throw new Error(`@${username} is already taken.`);
+              tx.set(emRef, { uid: cred.user.uid, email, username, updatedAt: serverTimestamp() });
+              tx.set(unRef, { uid: cred.user.uid, email, username, updatedAt: Date.now() });
+              tx.set(doc(db, 'vl_users', cred.user.uid), {
+                uid: cred.user.uid, displayName, name: displayName, username, email, bio: '',
+                accent: state.selectedAccent, isOwner: isOwner(email),
+                banned: false, muted: false, savedContacts: [], blockedUids: [],
+                online: true, lastSeen: serverTimestamp(), createdAt: serverTimestamp()
+              }, { merge: true });
+            });
+          } catch (txErr) {
+            await deleteUser(cred.user).catch(() => {}); state.isCreatingAccount = false; return showAuthError(txErr.message);
+          }
+          state.isCreatingAccount = false; await bootstrapSession(cred.user);
+        } else {
+          const cred = await signInWithEmailAndPassword(auth, email, pass);
+          const uSnap = await getDoc(doc(db, 'vl_users', cred.user.uid));
+          if (uSnap.exists()) {
+            const savedUn = cleanHandle(uSnap.data().username || '');
+            if (savedUn && savedUn !== username) { await signOut(auth).catch(() => {}); return showAuthError(`Username does not match this email (expected @${savedUn}).`); }
+          }
+        }
+      } catch (err) { state.isCreatingAccount = false; showAuthError(friendlyAuthErr(err)); }
+      finally { btn.disabled = false; btn.textContent = state.authMode === 'signup' ? 'Create Account' : 'Sign In'; }
+    });
+
+    $('btn-google-signin').addEventListener('click', async () => {
+      $('auth-error-box').classList.add('hidden'); state.pendingOAuthSignIn = true;
+      try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+      catch (err) { state.pendingOAuthSignIn = false; showAuthError(friendlyAuthErr(err)); }
+    });
+    $('btn-apple-signin').addEventListener('click', async () => {
+      $('auth-error-box').classList.add('hidden'); state.pendingOAuthSignIn = true;
+      try { await signInWithPopup(auth, new OAuthProvider('apple.com')); }
+      catch (err) { state.pendingOAuthSignIn = false; showAuthError(friendlyAuthErr(err)); }
+    });
+
+    $('btn-oauth-keep').addEventListener('click', () => $('modal-oauth-profile').classList.add('hidden'));
+    $('oauth-profile-form').addEventListener('submit', async (e) => {
+      e.preventDefault(); $('oauth-edit-error').classList.add('hidden');
+      try { await migrateUsername($('oauth-edit-name').value.trim(), $('oauth-edit-username').value); $('modal-oauth-profile').classList.add('hidden'); toast('Profile saved!', 'ok'); }
+      catch (err) { $('oauth-edit-error').textContent = err.message; $('oauth-edit-error').classList.remove('hidden'); }
+    });
+
+    $('btn-open-forgot').addEventListener('click', () => $('modal-forgot').classList.remove('hidden'));
+    $('btn-close-forgot').addEventListener('click', () => $('modal-forgot').classList.add('hidden'));
+    $('btn-submit-forgot').addEventListener('click', async () => {
+      const email = normEmail($('forgot-email-input').value), username = cleanHandle($('forgot-handle-input').value), note = $('forgot-note-input').value.trim();
+      if (!email && !username) return toast('Enter your email or @username', 'err');
+      try {
+        await addDoc(collection(db, 'vl_password_alerts'), { email, username, note, resolved: false, createdAt: Date.now() });
+        if ($('forgot-send-email-chk').checked && email) await sendPasswordResetEmail(auth, email).catch(() => {});
+        $('modal-forgot').classList.add('hidden'); toast('Reset link & owner alert sent!', 'ok');
+      } catch (e) { toast(e.message || 'Could not submit alert', 'err'); }
+    });
+
+    // --- Session, System Groups & Realtime Sync ---
+    function clearUnsubs() {
+      state.unsubs.forEach((u) => { try { u(); } catch {} }); state.unsubs = [];
+      ['msgUnsub', 'typingUnsub', 'pinUnsub', 'callUnsub', 'sigUnsub'].forEach((k) => { if (state[k]) { try { state[k](); } catch {} state[k] = null; } });
+      if (state.presenceInt) { clearInterval(state.presenceInt); state.presenceInt = null; }
+    }
+
+    async function ensureDefaultSystemGroups(user) {
+      if (!user) return;
+      const uid = user.uid, ownerFlag = isOwner(user);
+      const defs = [
+        { id: 'feedback', name: 'Feedback', desc: 'Share feedback, bugs, and suggestions with everyone.', accent: '#14b8a6', access: 'open', joinCode: 'FDBACK', isSystemGroup: true, ownerOnlyPosting: false },
+        { id: 'announcements', name: 'Announcements', desc: 'Official updates from the 3 Website Owners.', accent: '#2563eb', access: 'closed', joinCode: 'ANNC01', isSystemGroup: true, ownerOnlyPosting: true }
+      ];
+      for (const cfg of defs) {
+        try {
+          const ref = doc(db, 'vl_groups', cfg.id), snap = await getDoc(ref);
+          if (!snap.exists()) await setDoc(ref, { ...cfg, creatorUid: uid, admins: ownerFlag ? [uid] : [], members: [uid], createdAt: Date.now() });
+          else {
+            const d = snap.data(), patch = { isSystemGroup: true, ownerOnlyPosting: cfg.ownerOnlyPosting };
+            if (Array.isArray(d.members)) { patch.members = arrayUnion(uid); if (ownerFlag) patch.admins = arrayUnion(uid); }
+            else { patch['members.' + uid] = true; if (ownerFlag) patch['admins.' + uid] = true; }
+            await setDoc(ref, patch, { merge: true });
+          }
+        } catch {}
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (state.isCreatingAccount) return;
+      if (!user) {
+        clearUnsubs(); state.user = null; state.profile = null; state.activeThread = null;
+        syncAdminVisibility(); $('app-shell').classList.add('hidden'); $('lockout-screen').classList.add('hidden'); $('auth-screen').classList.remove('hidden');
+        return;
+      }
+      await bootstrapSession(user);
+    });
+
+    async function bootstrapSession(user) {
+      try {
+        state.user = user;
+        const uRef = doc(db, 'vl_users', user.uid), snap = await getDoc(uRef);
+        const normEm = normEmail(user.email);
+        const isOAuth = state.pendingOAuthSignIn || (user.providerData || []).some((p) => p.providerId === 'google.com' || p.providerId === 'apple.com');
+        let showOAuthModal = false;
+
+        if (!snap.exists()) {
+          const emailPrefix = (normEm.split('@')[0] || 'user');
+          const googleDisplayName = (user.displayName || '').trim() || emailPrefix;
+          const chosenUsername = await pickAvailableUsername([user.displayName || '', emailPrefix], user.uid);
+          state.profile = {
+            uid: user.uid, displayName: googleDisplayName, name: googleDisplayName,
+            username: chosenUsername, email: normEm, bio: '', accent: ACCENTS[1], isOwner: isOwner(user),
+            banned: false, muted: false, savedContacts: [], blockedUids: [],
+            online: true, lastSeen: serverTimestamp(), createdAt: serverTimestamp()
+          };
+          await runTransaction(db, async (tx) => {
+            if (normEm) {
+              const emRef = doc(db, 'vl_email_locks', emailLockKey(normEm)), emDoc = await tx.get(emRef);
+              if (emDoc.exists() && emDoc.data()?.uid && emDoc.data().uid !== user.uid) throw new Error('EMAIL_TAKEN');
+              tx.set(emRef, { uid: user.uid, email: normEm, username: chosenUsername, updatedAt: serverTimestamp() }, { merge: true });
+            }
+            const unRef = doc(db, 'vl_usernames', chosenUsername), unDoc = await tx.get(unRef);
+            if (unDoc.exists() && unDoc.data()?.uid && unDoc.data().uid !== user.uid) throw new Error('USERNAME_TAKEN');
+            tx.set(unRef, { uid: user.uid, email: normEm, username: chosenUsername, updatedAt: Date.now() }, { merge: true });
+            tx.set(uRef, state.profile, { merge: true });
+          });
+          showOAuthModal = isOAuth;
+        } else {
+          state.profile = { uid: user.uid, ...snap.data() };
+          const expected = isOwner(user);
+          if (Boolean(state.profile.isOwner) !== expected) { state.profile.isOwner = expected; setDoc(uRef, { isOwner: expected }, { merge: true }).catch(() => {}); }
+        }
+        state.pendingOAuthSignIn = false;
+        syncAdminVisibility();
+        $('auth-screen').classList.add('hidden'); $('app-shell').classList.remove('hidden');
+        updateMeUI(); startRealtimeSync();
+        ensureDefaultSystemGroups(user).catch(() => {});
+
+        if (showOAuthModal) {
+          $('oauth-edit-name').value = displayNameOf(state.profile);
+          $('oauth-edit-username').value = state.profile.username || '';
+          $('oauth-edit-error').classList.add('hidden');
+          $('modal-oauth-profile').classList.remove('hidden');
+        }
+      } catch (err) {
+        state.pendingOAuthSignIn = false;
+        if (err?.message === 'EMAIL_TAKEN') { await signOut(auth).catch(() => {}); showAuthError('Only one user account is allowed per email address.'); }
+        else showAuthError(err?.message || 'Could not load session');
+      }
+    }
+
+    async function refreshMessageCount() {
+      try {
+        const snap = await getCountFromServer(collection(db, 'vl_messages'));
+        state.totalMsgCount = snap.data().count || 0;
+        if (!$('adminModal').classList.contains('hidden') && state.adminTab === 'overview') renderAdminStats();
+      } catch {}
+    }
+
+    function startRealtimeSync() {
+      clearUnsubs();
+      setSyncStatus('connecting');
+      state.notifInitialized = false;
+      pingPresenceNow();
+      state.presenceInt = setInterval(pingPresenceNow, 45000);
+
+      state.unsubs.push(onSnapshot(collection(db, 'vl_users'), { includeMetadataChanges: true }, (snap) => {
+        if (!snap.metadata.fromCache) setSyncStatus('live');
+        const map = {}; snap.forEach((d) => { map[d.id] = { uid: d.id, ...d.data() }; });
+        state.usersMap = map; if (map[state.user.uid]) state.profile = map[state.user.uid];
+        updateMeUI(); checkBanAndMaintenance(); renderSidebar(); refreshAdminLists();
+      }, (err) => { setSyncStatus('reconnecting'); toast(`Users sync error: ${err.message}`, 'err'); }));
+
+      state.unsubs.push(onSnapshot(doc(db, 'vl_config', 'bans'), (d) => { state.bansMap = d.exists() ? d.data() : {}; checkBanAndMaintenance(); refreshAdminLists(); }));
+
+      state.unsubs.push(onSnapshot(collection(db, 'vl_groups'), (snap) => {
+        state.groups = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderSidebar();
+        if (state.activeThread?.type === 'group') { updateThreadHeader(); updateComposerAccess(); }
+        if (state.mgGroupId && !$('manageGroupModal').classList.contains('hidden')) renderManageGroupBody();
+        refreshAdminLists();
+      }, (err) => toast(`Groups sync error: ${err.message}`, 'err')));
+
+      state.unsubs.push(onSnapshot(collection(db, 'vl_join_requests'), (snap) => {
+        state.allRequests = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (state.activeThread?.type === 'group') updateThreadHeader();
+        if (state.mgGroupId && !$('manageGroupModal').classList.contains('hidden')) renderManageGroupBody();
+        refreshAdminLists();
+      }));
+
+      // Global in-app notification watcher
+      state.unsubs.push(onSnapshot(collection(db, 'vl_messages'), (snap) => {
+        if (!state.notifInitialized) { snap.docs.forEach((d) => state.seenNotifIds.add(d.id)); state.notifInitialized = true; return; }
+        snap.docChanges().forEach((ch) => {
+          if (ch.type !== 'added' || state.seenNotifIds.has(ch.doc.id)) return;
+          state.seenNotifIds.add(ch.doc.id);
+          const m = ch.doc.data();
+          if (!m || m.senderUid === state.user.uid) return;
+          const tid = m.threadId;
+          const isMyDm = tid && tid.includes('__') && tid.split('__').includes(state.user.uid);
+          const grp = !isMyDm ? state.groups.find((g) => g.id === tid && (SYSTEM_GROUPS.includes(g.id) || memberIdsOf(g).includes(state.user.uid))) : null;
+          if (!isMyDm && !grp) return;
+          if (state.activeThread?.id === tid) return;
+          state.unreadCounts[tid] = (state.unreadCounts[tid] || 0) + 1;
+          updateUnreadBadges(); renderSidebar(true);
+          if (isMyDm) {
+            const peerUid = tid.split('__').find((x) => x !== state.user.uid);
+            showNotifBanner(m.senderName || 'New DM', m.text || 'Sent media', { type: 'dm', id: tid, peerUid });
+          } else if (grp) {
+            showNotifBanner(`${grp.name} • ${m.senderName || 'Member'}`, m.text || 'Sent media', { type: 'group', id: grp.id, groupId: grp.id });
+          }
+        });
+      }));
+
+      if (isOwner(state.user)) {
+        state.unsubs.push(onSnapshot(collection(db, 'vl_password_alerts'), (snap) => {
+          state.alerts = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          const open = state.alerts.filter((a) => !a.resolved).length;
+          $('header-admin-badge').textContent = open; $('header-admin-badge').classList.toggle('hidden', open === 0);
+          $('admin-alerts-badge').textContent = open ? `(${open})` : '';
+          refreshAdminLists();
+        }));
+      }
+
+      state.unsubs.push(onSnapshot(doc(db, 'vl_config', 'site'), (d) => {
+        const data = d.exists() ? d.data() : {};
+        state.config.announcement = data.announcement || ''; state.config.maintenanceMode = !!data.maintenanceMode;
+        const bar = $('global-announcement'); bar.textContent = state.config.announcement; bar.classList.toggle('hidden', !state.config.announcement);
+        $('admin-maint-toggle').checked = state.config.maintenanceMode;
+        checkBanAndMaintenance();
+      }));
+
+      state.unsubs.push(onSnapshot(doc(db, 'vl_config', 'security'), (d) => {
+        state.config.adminPin = (d.exists() && d.data().adminPin) ? String(d.data().adminPin).trim() : DEFAULT_PIN;
+      }));
+
+      state.unsubs.push(onSnapshot(doc(db, 'vl_config', 'branding'), (d) => {
+        if (d.exists() && d.data().logoDataUrl !== undefined) {
+          state.config.logoDataUrl = d.data().logoDataUrl || '';
+          state.config.logoDataUrl ? safeLS.set('vl_custom_logo', state.config.logoDataUrl) : safeLS.del('vl_custom_logo');
+          applyBranding(state.config.logoDataUrl);
+        }
+      }));
+
+      state.unsubs.push(onSnapshot(query(collection(db, 'vl_calls'), where('status', '==', 'ringing')), (snap) => {
+        let incoming = null;
+        snap.forEach((d) => { const c = { id: d.id, ...d.data() }; if (c.calleeUid === state.user.uid && !state.activeCallId) incoming = c; });
+        if (incoming) {
+          $('incoming-call-name').textContent = incoming.callerName || 'VIBELINE Member';
+          $('incoming-call-type').textContent = incoming.video ? 'HD Video Call' : 'HD Voice Call';
+          $('incoming-call-overlay').classList.remove('hidden'); $('incoming-call-overlay').dataset.callId = incoming.id;
+          playChime();
+        } else $('incoming-call-overlay').classList.add('hidden');
+      }));
+    }
+
+    function canPostInActiveThread() {
+      const th = state.activeThread; if (!th) return false;
+      if (th.type === 'group') {
+        const g = state.groups.find((x) => x.id === th.groupId);
+        if (g && (g.id === 'announcements' || g.ownerOnlyPosting)) return isOwner(state.user);
+      }
+      return true;
+    }
+    function updateComposerAccess() {
+      const ownerOnly = !canPostInActiveThread();
+      const muted = Boolean(state.profile?.muted && !isOwner(state.user));
+      const maint = Boolean(state.config.maintenanceMode && !isOwner(state.user));
+      $('owner-only-notice').classList.toggle('hidden', !ownerOnly);
+      $('muted-notice').classList.toggle('hidden', ownerOnly || !muted);
+      $('message-form').classList.toggle('hidden', ownerOnly || muted || maint);
+    }
+    function checkBanAndMaintenance() {
+      if (!state.user || !state.profile) return;
+      $('lockout-screen').classList.toggle('hidden', !isBanned(state.user.uid, state.profile));
+      $('maintenance-banner').classList.toggle('hidden', !(state.config.maintenanceMode && !isOwner(state.user)));
+      updateComposerAccess();
+    }
+    $('btn-lockout-logout').addEventListener('click', () => signOut(auth));
+
+    function updateMeUI() {
+      const p = state.profile; if (!p) return;
+      $('me-name').textContent = displayNameOf(p); $('me-handle').textContent = '@' + (p.username || 'user');
+      $('me-avatar').textContent = displayNameOf(p)[0].toUpperCase(); $('me-avatar').style.backgroundColor = p.accent || ACCENTS[1];
+      $('me-role-badge').classList.toggle('hidden', !isOwner(state.user));
+    }
+
+    // --- 5-Tab Owner Admin Panel ---
+    $('btn-header-admin').addEventListener('click', () => {
+      if (!isOwner(state.user)) return;
+      if (state.adminUnlocked) openAdminModal();
+      else { $('admin-pin-input').value = ''; $('admin-pin-error').classList.add('hidden'); $('modal-admin-pin').classList.remove('hidden'); setTimeout(() => $('admin-pin-input').focus(), 40); }
+    });
+    $('btn-toggle-pin-vis').addEventListener('click', () => {
+      const inp = $('admin-pin-input'), show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; $('btn-toggle-pin-vis').textContent = show ? 'Hide' : 'Show';
+    });
+    $('btn-cancel-pin').addEventListener('click', () => $('modal-admin-pin').classList.add('hidden'));
+    $('admin-pin-form').addEventListener('submit', async (e) => {
+      e.preventDefault(); if (!isOwner(state.user)) return;
+      const entered = $('admin-pin-input').value.trim(); let livePin = state.config.adminPin || DEFAULT_PIN;
+      try { const s = await getDoc(doc(db, 'vl_config', 'security')); if (s.exists() && s.data().adminPin) livePin = String(s.data().adminPin).trim(); } catch {}
+      if (entered === livePin) { state.adminUnlocked = true; sessionStorage.setItem('vl_admin_unlocked', '1'); $('modal-admin-pin').classList.add('hidden'); openAdminModal(); toast('Owner Admin unlocked', 'ok'); }
+      else { $('admin-pin-error').textContent = 'Incorrect Owner PIN.'; $('admin-pin-error').classList.remove('hidden'); }
+    });
+
+    function openAdminModal() {
+      if (!isOwner(state.user)) return;
+      $('adminModal').classList.remove('hidden');
+      if (!$('admin-ann-input').value) $('admin-ann-input').value = state.config.announcement || '';
+      $('admin-maint-toggle').checked = !!state.config.maintenanceMode;
+      switchAdminTab(state.adminTab); refreshMessageCount(); refreshAdminLists();
+    }
+    $('btn-close-admin').addEventListener('click', () => $('adminModal').classList.add('hidden'));
+    function switchAdminTab(tab) {
+      state.adminTab = tab;
+      document.querySelectorAll('[data-admin-tab]').forEach((b) => { b.dataset.active = b.dataset.adminTab === tab ? 'true' : 'false'; });
+      const map = { overview: 'adminPanelOverview', users: 'adminPanelUsers', groups: 'adminPanelGroups', alerts: 'adminPanelAlerts', settings: 'adminPanelSettings' };
+      Object.entries(map).forEach(([k, id]) => $(id).classList.toggle('hidden', k !== tab));
+      if (tab === 'overview') refreshMessageCount();
+      refreshAdminLists();
+    }
+    function refreshAdminLists() { if ($('adminModal').classList.contains('hidden')) return; renderAdminStats(); renderAdminUsers(); renderAdminGroups(); renderAdminAlerts(); }
+    function renderAdminStats() {
+      const users = Object.values(state.usersMap), online = users.filter(isOnline).length, openAlerts = state.alerts.filter((a) => !a.resolved).length;
+      const kpis = [['Users', users.length, 'text-white'], ['Online', online, 'text-emerald-300'], ['Groups', state.groups.length, 'text-cyan-300'], ['Messages', state.totalMsgCount, 'text-blue-300'], ['Alerts', openAlerts, openAlerts ? 'text-rose-400' : 'text-slate-300']];
+      $('adminStatsGrid').innerHTML = kpis.map(([l, v, c]) => `<div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 text-center"><div class="text-lg font-black ${c}">${v}</div><div class="text-[10px] font-bold uppercase text-slate-400">${l}</div></div>`).join('');
+    }
+    $('admin-user-search').addEventListener('input', renderAdminUsers);
+    $('admin-group-search').addEventListener('input', renderAdminGroups);
+
+    function renderAdminUsers() {
+      const q = $('admin-user-search').value.trim().toLowerCase();
+      const users = Object.values(state.usersMap).filter((u) => !q || displayNameOf(u).toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q));
+      $('adminUsersList').innerHTML = users.map((u) => {
+        const ow = isOwner(u), ban = isBanned(u.uid, u);
+        const actions = ow ? '<span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-400/30 text-amber-300 text-[10px] font-bold">Protected Owner</span>'
+          : `<button type="button" data-admin-action="rename-user" data-id="${esc(u.uid)}" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-200 text-[10px] font-bold">Rename</button>`
+          + `<button type="button" data-admin-action="mute-user" data-id="${esc(u.uid)}" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 text-[10px] font-bold">${u.muted ? 'Unmute' : 'Mute'}</button>`
+          + `<button type="button" data-admin-action="ban-user" data-id="${esc(u.uid)}" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[10px] font-bold">${ban ? 'Unban' : 'Ban'}</button>`
+          + (u.email ? `<button type="button" data-admin-action="reset-pass" data-id="${esc(u.uid)}" class="px-2 py-1 rounded-lg bg-slate-800 text-blue-300 text-[10px] font-bold">Reset Pass</button>` : '')
+          + `<button type="button" data-admin-action="remove-user" data-id="${esc(u.uid)}" class="px-2 py-1 rounded-lg bg-rose-600/20 text-rose-300 text-[10px] font-bold">Remove</button>`;
+        return `<div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 flex-wrap"><div class="min-w-0"><div class="text-xs font-extrabold text-white">${esc(displayNameOf(u))} <span class="text-cyan-300">@${esc(u.username || 'user')}</span></div><div class="text-[10px] text-slate-400 truncate">${esc(u.email || '')}</div></div><div class="flex items-center gap-1 flex-wrap">${actions}</div></div>`;
+      }).join('') || '<div class="text-center text-xs text-slate-500 py-6">No users found.</div>';
+    }
+
+    function renderAdminGroups() {
+      const q = $('admin-group-search').value.trim().toLowerCase();
+      const groups = state.groups.filter((g) => !q || (g.name || '').toLowerCase().includes(q) || (g.joinCode || '').toLowerCase().includes(q));
+      $('adminGroupsList').innerHTML = groups.map((g) => {
+        const sys = SYSTEM_GROUPS.includes(g.id) || g.isSystemGroup;
+        return `<div class="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 flex-wrap"><div class="min-w-0"><div class="text-xs font-extrabold text-white">${esc(g.name || 'Club')} <span class="text-[10px] text-cyan-300 uppercase">${esc(g.access || 'open')}</span></div><div class="text-[10px] text-slate-400">Code: ${esc(g.joinCode || '------')} &bull; ${memberIdsOf(g).length} members</div></div><div class="flex items-center gap-1.5"><button type="button" data-admin-action="open-group" data-id="${esc(g.id)}" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-[10px] font-bold">Open</button><button type="button" data-admin-action="manage-group" data-id="${esc(g.id)}" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 text-[10px] font-bold">Manage</button>${sys ? '' : `<button type="button" data-admin-action="delete-group" data-id="${esc(g.id)}" class="px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-300 text-[10px] font-bold">Delete</button>`}</div></div>`;
+      }).join('') || '<div class="text-center text-xs text-slate-500 py-6">No Clubs found.</div>';
+    }
+
+    function renderAdminAlerts() {
+      $('adminAlertsList').innerHTML = state.alerts.map((a) => `<div class="p-3 rounded-2xl border ${a.resolved ? 'bg-slate-900/50 border-slate-800 opacity-65' : 'bg-amber-500/10 border-amber-400/40'} flex items-center justify-between gap-2 flex-wrap"><div class="min-w-0"><div class="text-xs font-extrabold text-white">${esc(a.email || '@' + (a.username || 'unknown'))}</div><div class="text-[10px] text-slate-400">${esc(a.note || '')}</div></div><div class="flex items-center gap-1.5">${a.email ? `<button type="button" data-admin-action="alert-reset" data-id="${esc(a.id)}" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-200 text-[10px] font-bold">Reset Email</button>` : ''}<button type="button" data-admin-action="alert-resolve" data-id="${esc(a.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 text-[10px] font-bold">${a.resolved ? 'Reopen' : 'Resolve'}</button><button type="button" data-admin-action="alert-delete" data-id="${esc(a.id)}" class="px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-300 text-[10px] font-bold">Delete</button></div></div>`).join('') || '<div class="text-center text-xs text-slate-500 py-6">No alerts.</div>';
+    }
+
+    $('admin-maint-toggle').addEventListener('change', async (e) => { if (isOwner(state.user)) await setDoc(doc(db, 'vl_config', 'site'), { maintenanceMode: e.target.checked, updatedAt: Date.now() }, { merge: true }).catch((err) => toast(err.message, 'err')); });
+    $('admin-logo-file').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0]; e.target.value = ''; if (!f || !isOwner(state.user)) return;
+      try { const logoDataUrl = await compressImageToDataUrl(f); await setDoc(doc(db, 'vl_config', 'branding'), { logoDataUrl, updatedAt: Date.now() }, { merge: true }); safeLS.set('vl_custom_logo', logoDataUrl); applyBranding(logoDataUrl); toast('Logo synced live!', 'ok'); }
+      catch (err) { toast(err.message, 'err'); }
+    });
+
+    $('adminModal').addEventListener('click', async (e) => {
+      if (!isOwner(state.user)) return;
+      const tabBtn = e.target.closest('[data-admin-tab]'); if (tabBtn) { switchAdminTab(tabBtn.dataset.adminTab); return; }
+      const btn = e.target.closest('[data-admin-action]'); if (!btn) return;
+      const act = btn.dataset.adminAction, id = btn.dataset.id;
+      try {
+        if (act === 'ping') { const t0 = performance.now(); await getDoc(doc(db, 'vl_config', 'site')); const ms = Math.max(1, Math.round(performance.now() - t0)); $('admin-diag-status').textContent = `Latency: ${ms} ms`; toast(`Ping: ${ms} ms`, 'ok'); }
+        else if (act === 'reconnect') await forceReconnectSync(true);
+        else if (act === 'broadcast') { const text = $('admin-ann-input').value.trim(); if (text) { await setDoc(doc(db, 'vl_config', 'site'), { announcement: text, updatedAt: Date.now() }, { merge: true }); toast('Published!', 'ok'); } }
+        else if (act === 'clear-ann') { await setDoc(doc(db, 'vl_config', 'site'), { announcement: '', updatedAt: Date.now() }, { merge: true }); $('admin-ann-input').value = ''; toast('Cleared', 'ok'); }
+        else if (['rename-user', 'mute-user', 'ban-user', 'reset-pass', 'remove-user'].includes(act)) {
+          const u = state.usersMap[id]; if (!u || isOwner(u)) return toast('Protected Owner account.', 'err');
+          if (act === 'rename-user') openCustomPrompt('Rename User', `Update name for @${u.username}`, displayNameOf(u), async (val) => { if (val) await setDoc(doc(db, 'vl_users', id), { displayName: val, name: val }, { merge: true }); });
+          else if (act === 'mute-user') await setDoc(doc(db, 'vl_users', id), { muted: !u.muted }, { merge: true });
+          else if (act === 'ban-user') { const nx = !isBanned(id, u); await setDoc(doc(db, 'vl_users', id), { banned: nx }, { merge: true }); await setDoc(doc(db, 'vl_config', 'bans'), { [id]: nx }, { merge: true }); }
+          else if (act === 'reset-pass' && u.email) { await sendPasswordResetEmail(auth, u.email); toast(`Reset sent to ${u.email}`, 'ok'); }
+          else if (act === 'remove-user') handleTwoTap(btn, 'Remove', async () => { await deleteDoc(doc(db, 'vl_users', id)); toast('User removed', 'ok'); });
+        } else if (act === 'open-group') { $('adminModal').classList.add('hidden'); openThread({ type: 'group', id, groupId: id }); }
+        else if (act === 'manage-group') openManageGroup(id);
+        else if (act === 'delete-group' && !SYSTEM_GROUPS.includes(id)) handleTwoTap(btn, 'Delete', async () => { await deleteDoc(doc(db, 'vl_groups', id)); toast('Club deleted', 'ok'); });
+        else if (act === 'alert-reset') { const a = state.alerts.find((x) => x.id === id); if (a?.email && !isOwner(a.email)) { await sendPasswordResetEmail(auth, a.email); toast('Reset email sent', 'ok'); } }
+        else if (act === 'alert-resolve') { const a = state.alerts.find((x) => x.id === id); if (a) await setDoc(doc(db, 'vl_password_alerts', id), { resolved: !a.resolved }, { merge: true }); }
+        else if (act === 'alert-delete') handleTwoTap(btn, 'Delete', async () => { await deleteDoc(doc(db, 'vl_password_alerts', id)); });
+        else if (act === 'save-pin') {
+          const cur = $('admin-cur-pin').value.trim(), np = $('admin-new-pin').value.trim(), cfm = $('admin-cfm-pin').value.trim();
+          if (cur !== state.config.adminPin) return toast('Current PIN wrong', 'err');
+          if (np.length < 4 || np !== cfm) return toast('New PIN must be 4+ chars and match', 'err');
+          await setDoc(doc(db, 'vl_config', 'security'), { adminPin: np, updatedAt: Date.now() }, { merge: true });
+          $('admin-cur-pin').value = $('admin-new-pin').value = $('admin-cfm-pin').value = ''; toast('PIN updated!', 'ok');
+        } else if (act === 'upload-logo') $('admin-logo-file').click();
+        else if (act === 'reset-logo') { safeLS.del('vl_custom_logo'); await setDoc(doc(db, 'vl_config', 'branding'), { logoDataUrl: '', updatedAt: Date.now() }, { merge: true }); applyBranding(''); toast('Reset to SVG', 'ok'); }
+        else if (act === 'lock-admin') { state.adminUnlocked = false; sessionStorage.removeItem('vl_admin_unlocked'); $('adminModal').classList.add('hidden'); toast('Admin locked'); }
+      } catch (err) { toast(err.message, 'err'); }
+    });
+
+    // --- 4-Tab Sidebar ---
+    $('sidebar-nav-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-tab'); if (!btn) return;
+      state.activeNav = btn.dataset.nav;
+      document.querySelectorAll('#sidebar-nav-tabs .nav-tab').forEach((b) => { b.dataset.active = b === btn ? 'true' : 'false'; });
+      renderSidebar(true);
+    });
+    $('sidebar-search').addEventListener('input', () => renderSidebar(true));
+    $('btn-open-sidebar').addEventListener('click', () => $('sidebar').classList.remove('hidden'));
+    $('btn-back-list').addEventListener('click', () => $('sidebar').classList.remove('hidden'));
+
+    async function toggleSaveContact(uid) {
+      const exists = (state.profile?.savedContacts || []).includes(uid);
+      await setDoc(doc(db, 'vl_users', state.user.uid), { savedContacts: exists ? arrayRemove(uid) : arrayUnion(uid) }, { merge: true }).catch((err) => toast(err.message, 'err'));
+      toast(exists ? 'Removed from Saved' : 'Pinned to Saved', 'ok');
+    }
+
+    function renderSidebar(force = false) {
+      if (!state.user) return;
+      const list = $('sidebar-list'), q = $('sidebar-search').value.trim().toLowerCase();
+      const savedIds = state.profile?.savedContacts || [];
+      const peopleAll = Object.values(state.usersMap).filter((u) => u.uid !== state.user.uid);
+      const unreadSig = Object.entries(state.unreadCounts).filter(([, v]) => v > 0).map(([k, v]) => `${k}:${v}`).join(',');
+      const sig = `${state.activeNav}|${q}|${unreadSig}|${state.groups.map((g) => `${g.id}:${g.name}:${memberIdsOf(g).length}`).join(',')}|${peopleAll.map((u) => `${u.uid}:${displayNameOf(u)}:${u.username}:${isOnline(u) ? 1 : 0}:${savedIds.includes(u.uid) ? 1 : 0}`).join(',')}`;
+      if (!force && sig === state.lastSidebarSig) return;
+      state.lastSidebarSig = sig;
+      list.innerHTML = '';
+
+      if (state.activeNav === 'vibex') {
+        const card = document.createElement('button'); card.type = 'button';
+        card.className = 'w-full p-3 rounded-2xl bg-gradient-to-br from-blue-600/20 via-cyan-500/15 to-teal-500/20 border border-cyan-400/40 text-left flex items-center gap-3';
+        card.innerHTML = '<div class="w-11 h-11 rounded-2xl bg-[#061022] border border-cyan-400/40 flex items-center justify-center shrink-0 p-1">' + getRibbonSvg('vx', 'w-9 h-7') + '</div><div class="min-w-0"><div class="text-sm font-black text-white">VibeX AI Assistant</div><div class="text-[11px] text-cyan-200 truncate">Math, equations, units &amp; Wiki</div></div>';
+        card.addEventListener('click', () => openThread({ type: 'vibex', id: 'vibex' }));
+        list.appendChild(card); return;
+      }
+
+      if (state.activeNav === 'groups') {
+        const joinWrap = document.createElement('div');
+        joinWrap.className = 'p-2.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2 mb-2';
+        joinWrap.innerHTML = '<div class="text-[10px] font-extrabold uppercase text-cyan-300">Join Club by 6-Char Code</div><div class="flex gap-1.5"><input id="join-code-input" type="text" maxlength="6" placeholder="ABC123" class="flex-1 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono uppercase text-white focus:border-cyan-400 focus:outline-none" /><button id="btn-lookup-code" type="button" class="px-3 py-1.5 rounded-xl vibe-btn text-slate-950 text-xs font-black">Find</button></div><div id="join-code-result"></div>';
+        list.appendChild(joinWrap);
+        joinWrap.querySelector('#btn-lookup-code').addEventListener('click', () => lookupJoinCode(joinWrap.querySelector('#join-code-input').value.trim().toUpperCase(), joinWrap.querySelector('#join-code-result')));
+        const myGroups = state.groups.filter((g) => (SYSTEM_GROUPS.includes(g.id) || memberIdsOf(g).includes(state.user.uid)) && (!q || (g.name || '').toLowerCase().includes(q)))
+          .sort((a, b) => (SYSTEM_GROUPS.includes(b.id) ? 1 : 0) - (SYSTEM_GROUPS.includes(a.id) ? 1 : 0));
+        myGroups.forEach((g) => {
+          const unread = state.unreadCounts[g.id] || 0;
+          const row = document.createElement('button'); row.type = 'button';
+          row.className = 'w-full p-2.5 rounded-2xl bg-slate-900/75 hover:bg-slate-800/90 border border-slate-800 flex items-center gap-3 text-left';
+          row.innerHTML = `<div class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm text-white shrink-0" style="background:${g.accent || ACCENTS[0]}">${esc((g.name || 'G')[0].toUpperCase())}</div><div class="min-w-0 flex-1"><div class="text-xs font-extrabold text-white truncate">${esc(g.name)}</div><div class="text-[10px] text-slate-400">${memberIdsOf(g).length} members &bull; ${esc(g.access || 'open')}</div></div>${unread ? `<span class="px-2 py-0.5 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-black">${unread > 9 ? '9+' : unread}</span>` : ''}`;
+          row.addEventListener('click', () => openThread({ type: 'group', id: g.id, groupId: g.id }));
+          list.appendChild(row);
+        });
+        return;
+      }
+
+      let people = peopleAll;
+      if (state.activeNav === 'saved') people = people.filter((u) => savedIds.includes(u.uid));
+      if (q) people = people.filter((u) => displayNameOf(u).toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q));
+      if (!people.length) { list.innerHTML = `<div class="text-center text-xs text-slate-500 py-8 px-4">${state.activeNav === 'saved' ? 'No saved contacts yet. Tap the star in People!' : 'No users found.'}</div>`; return; }
+      people.forEach((u) => {
+        const isSaved = savedIds.includes(u.uid), tid = dmIdFor(state.user.uid, u.uid), unread = state.unreadCounts[tid] || 0;
+        const row = document.createElement('div');
+        row.className = 'w-full p-2.5 rounded-2xl bg-slate-900/70 hover:bg-slate-800/90 border border-slate-800/90 flex items-center gap-2.5 cursor-pointer';
+        row.innerHTML = `<div class="relative shrink-0"><div class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm text-white" style="background:${u.accent || ACCENTS[1]}">${esc(displayNameOf(u)[0].toUpperCase())}</div><span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#091126] ${isOnline(u) ? 'bg-emerald-400' : 'bg-slate-600'}"></span></div><div class="min-w-0 flex-1"><div class="text-xs font-extrabold text-white truncate">${esc(displayNameOf(u))} ${isOwner(u) ? '<span class="text-[9px] text-amber-300">★</span>' : ''}</div><div class="text-[10px] text-cyan-300/80 truncate">@${esc(u.username || 'user')}${u.bio ? ' • ' + esc(u.bio) : ''}</div></div>${unread ? `<span class="px-2 py-0.5 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-black">${unread > 9 ? '9+' : unread}</span>` : ''}<button type="button" class="btn-star p-1.5 rounded-lg text-amber-300"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>`;
+        row.querySelector('.btn-star').addEventListener('click', (ev) => { ev.stopPropagation(); toggleSaveContact(u.uid); });
+        row.addEventListener('click', () => openThread({ type: 'dm', id: tid, peerUid: u.uid }));
+        list.appendChild(row);
+      });
+    }
+
+    function lookupJoinCode(code, box) {
+      if (code.length < 4) return toast('Enter a 6-char Club code', 'err');
+      const g = state.groups.find((x) => (x.joinCode || '').toUpperCase() === code);
+      if (!g) { box.innerHTML = `<div class="text-[11px] text-rose-300 pt-1">No Club found for ${esc(code)}.</div>`; return; }
+      if (memberIdsOf(g).includes(state.user.uid)) { box.innerHTML = `<div class="text-[11px] text-emerald-300 pt-1">Already in ${esc(g.name)}!</div>`; return; }
+      const actionHtml = g.access === 'closed' ? '<div class="text-[11px] text-rose-300 font-bold">This Club is Closed.</div>'
+        : g.access === 'open' ? '<button id="btn-join-now" type="button" class="w-full py-1.5 rounded-lg vibe-btn text-slate-950 text-xs font-black">Join Instantly</button>'
+        : '<input id="join-note" type="text" placeholder="Optional note..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white" /><button id="btn-req-join" type="button" class="w-full py-1.5 rounded-lg vibe-btn text-slate-950 text-xs font-black">Request to Join</button>';
+      box.innerHTML = `<div class="mt-2 p-2.5 rounded-xl bg-slate-950 border border-cyan-400/35 space-y-2"><div class="text-xs font-extrabold text-white">${esc(g.name)}</div>${actionHtml}</div>`;
+      const bn = box.querySelector('#btn-join-now');
+      if (bn) bn.addEventListener('click', async () => { await setDoc(doc(db, 'vl_groups', g.id), Array.isArray(g.members) ? { members: arrayUnion(state.user.uid) } : { ['members.' + state.user.uid]: true }, { merge: true }); toast(`Joined ${g.name}!`, 'ok'); box.innerHTML = ''; });
+      const br = box.querySelector('#btn-req-join');
+      if (br) br.addEventListener('click', async () => { await addDoc(collection(db, 'vl_join_requests'), { groupId: g.id, uid: state.user.uid, name: displayNameOf(state.profile), username: state.profile.username, note: box.querySelector('#join-note').value.trim(), status: 'pending', createdAt: Date.now() }); toast('Join request sent!', 'ok'); box.innerHTML = ''; });
+    }
+
+    // --- Messaging (Typing in Header, Read Receipts, Replies, Reactions, Pins) ---
+    function clearReply() { state.replyTo = null; $('reply-preview-bar').classList.add('hidden'); }
+    $('btn-cancel-reply').addEventListener('click', clearReply);
+
+    function attachThreadListener(th) {
+      ['msgUnsub', 'typingUnsub', 'pinUnsub'].forEach((k) => { if (state[k]) { try { state[k](); } catch {} state[k] = null; } });
+      if (!th || th.type === 'vibex') return;
+
+      state.msgUnsub = onSnapshot(query(collection(db, 'vl_messages'), where('threadId', '==', th.id)), { includeMetadataChanges: true }, (snap) => {
+        if (!snap.metadata.fromCache) setSyncStatus('live');
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data(), pending: d.metadata.hasPendingWrites })).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        state.messages = list;
+        renderMessages(list);
+        list.forEach((m) => {
+          if (m.senderUid !== state.user.uid && !(m.seenBy || []).includes(state.user.uid)) {
+            setDoc(doc(db, 'vl_messages', m.id), { seenBy: arrayUnion(state.user.uid) }, { merge: true }).catch(() => {});
+          }
+        });
+      }, (err) => { setSyncStatus('reconnecting'); toast(`Message sync error: ${err.message}`, 'err'); });
+
+      state.typingUnsub = onSnapshot(doc(db, 'vl_typing', th.id), (d) => {
+        const data = d.exists() ? d.data() : {}, now = Date.now();
+        state.typingNames = Object.entries(data).filter(([uid, info]) => uid !== state.user.uid && info?.ts && now - info.ts < 5500).map(([, info]) => info.name || 'Someone');
+        updateThreadHeader();
+      });
+
+      state.pinUnsub = onSnapshot(doc(db, 'vl_pins', th.id), (d) => {
+        const data = d.exists() ? d.data() : null;
+        state.pinnedMsg = data?.msgId ? data : null;
+        $('pinned-banner').classList.toggle('hidden', !state.pinnedMsg);
+        if (state.pinnedMsg) $('pinned-banner-text').textContent = `${state.pinnedMsg.senderName || 'Member'}: ${state.pinnedMsg.text || 'Media'}`;
+      });
+    }
+
+    $('btn-jump-pin').addEventListener('click', () => {
+      if (!state.pinnedMsg?.msgId) return;
+      const el = document.querySelector(`[data-msg-id="${state.pinnedMsg.msgId}"]`);
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('msg-highlight'); setTimeout(() => el.classList.remove('msg-highlight'), 1500); }
+    });
+    $('btn-unpin-msg').addEventListener('click', async () => { if (state.activeThread) await deleteDoc(doc(db, 'vl_pins', state.activeThread.id)).catch(() => {}); });
+
+    $('message-input').addEventListener('input', () => {
+      const th = state.activeThread; if (!th || th.type === 'vibex' || !state.user) return;
+      clearTimeout(state.typingTimer);
+      setDoc(doc(db, 'vl_typing', th.id), { [state.user.uid]: { name: displayNameOf(state.profile), ts: Date.now() } }, { merge: true }).catch(() => {});
+      state.typingTimer = setTimeout(() => { setDoc(doc(db, 'vl_typing', th.id), { [state.user.uid]: { name: displayNameOf(state.profile), ts: 0 } }, { merge: true }).catch(() => {}); }, 3500);
+    });
+
+    function openThread(th) {
+      state.activeThread = th; state.selectMode = false; state.selectedMsgIds.clear(); state.lastMsgsSig = ''; state.typingNames = [];
+      clearReply();
+      if (state.unreadCounts[th.id]) { delete state.unreadCounts[th.id]; updateUnreadBadges(); renderSidebar(true); }
+      $('bulk-action-bar').classList.add('hidden'); $('thread-empty').classList.add('hidden'); $('thread-active').classList.remove('hidden');
+      if (window.innerWidth < 768) $('sidebar').classList.add('hidden');
+      updateThreadHeader(); updateComposerAccess();
+      if (th.type === 'vibex') {
+        ['msgUnsub', 'typingUnsub', 'pinUnsub'].forEach((k) => { if (state[k]) { try { state[k](); } catch {} state[k] = null; } });
+        $('pinned-banner').classList.add('hidden');
+        renderMessages(state.vibexMsgs, true); return;
+      }
+      attachThreadListener(th);
+    }
+
+    function updateThreadHeader() {
+      const th = state.activeThread; if (!th) return;
+      $('btn-save-contact').classList.toggle('hidden', th.type !== 'dm');
+      $('btn-block-peer').classList.toggle('hidden', th.type !== 'dm');
+      $('btn-manage-group').classList.toggle('hidden', th.type !== 'group');
+      $('btn-voice-call').classList.toggle('hidden', th.type === 'vibex');
+      $('btn-video-call').classList.toggle('hidden', th.type === 'vibex');
+      const typingText = state.typingNames.length ? `${state.typingNames.slice(0, 2).join(', ')} typing...` : '';
+      if (th.type === 'vibex') {
+        $('thread-avatar').innerHTML = getRibbonSvg('tvh', 'w-7 h-5'); $('thread-avatar').style.background = '#061022';
+        $('thread-title').textContent = 'VibeX AI'; $('thread-subtitle').textContent = 'Match the Vibe, Lock the Line.';
+      } else if (th.type === 'dm') {
+        const u = state.usersMap[th.peerUid] || {};
+        $('thread-avatar').textContent = displayNameOf(u)[0].toUpperCase(); $('thread-avatar').style.background = u.accent || ACCENTS[1];
+        $('thread-title').textContent = displayNameOf(u);
+        $('thread-subtitle').textContent = typingText || `${isOnline(u) ? 'Online' : 'Offline'} • @${u.username || 'user'}`;
+        $('icon-save-star').setAttribute('fill', (state.profile?.savedContacts || []).includes(th.peerUid) ? 'currentColor' : 'none');
+      } else {
+        const g = state.groups.find((x) => x.id === th.groupId) || {};
+        $('thread-avatar').textContent = (g.name || 'G')[0].toUpperCase(); $('thread-avatar').style.background = g.accent || ACCENTS[0];
+        $('thread-title').textContent = g.name || 'Club';
+        $('thread-subtitle').textContent = typingText || `${memberIdsOf(g).length} members • Code: ${g.joinCode || '------'}`;
+        const pend = state.allRequests.filter((r) => r.groupId === g.id && r.status === 'pending').length;
+        $('manage-req-badge').textContent = pend; $('manage-req-badge').classList.toggle('hidden', pend === 0);
+      }
+    }
+
+    $('btn-save-contact').addEventListener('click', () => { if (state.activeThread?.type === 'dm') toggleSaveContact(state.activeThread.peerUid); });
+    $('btn-block-peer').addEventListener('click', async () => {
+      if (state.activeThread?.type !== 'dm') return;
+      const uid = state.activeThread.peerUid, blocked = (state.profile?.blockedUids || []).includes(uid);
+      await setDoc(doc(db, 'vl_users', state.user.uid), { blockedUids: blocked ? arrayRemove(uid) : arrayUnion(uid) }, { merge: true }).catch((e) => toast(e.message, 'err'));
+      toast(blocked ? 'User unblocked' : 'User blocked', 'ok');
+    });
+    $('btn-thread-search').addEventListener('click', () => $('thread-search-bar').classList.toggle('hidden'));
+    $('btn-close-thread-search').addEventListener('click', () => { $('thread-search-input').value = ''; $('thread-search-bar').classList.add('hidden'); renderMessages(state.activeThread?.type === 'vibex' ? state.vibexMsgs : state.messages, true); });
+    $('thread-search-input').addEventListener('input', () => renderMessages(state.activeThread?.type === 'vibex' ? state.vibexMsgs : state.messages, true));
+
+    async function deleteMessageFully(m) {
+      if (!m?.id) return;
+      await deleteDoc(doc(db, 'vl_messages', m.id));
+      if (m.mediaId) await deleteMediaChunks(m.mediaId);
+    }
+
+    function hydrateMediaBox(container, m) {
+      const kind = m.mediaKind || 'video', mime = m.mediaMime || (kind === 'video' ? 'video/mp4' : 'audio/mp4'), size = m.mediaSize || 0;
+      const mount = (url) => {
+        container.innerHTML = kind === 'video'
+          ? `<video controls playsinline webkit-playsinline preload="metadata" src="${url}" class="max-w-[260px] max-h-[260px] rounded-xl bg-black"></video>`
+          : `<audio controls playsinline src="${url}" class="max-w-[225px] h-9 mt-1"></audio>`;
+      };
+      if (state.mediaBlobCache.has(m.mediaId)) { mount(state.mediaBlobCache.get(m.mediaId)); return; }
+      const doLoad = async () => {
+        container.innerHTML = `<div class="text-[11px] font-bold text-cyan-200 py-1.5">Loading ${kind}...</div>`;
+        try { const url = await loadChunkedMediaUrl(m.mediaId, mime); if (url) mount(url); }
+        catch (err) { container.innerHTML = `<div class="text-[11px] text-rose-300">${esc(err.message)}</div>`; }
+      };
+      if (kind === 'audio' || (size > 0 && size <= AUTO_LOAD_VIDEO_BYTES)) doLoad();
+      else {
+        container.innerHTML = `<button type="button" class="px-3 py-2 rounded-xl bg-slate-950/85 border border-cyan-400/40 text-xs font-extrabold text-cyan-200">Load Video (${fmtSize(size)})</button>`;
+        container.querySelector('button').addEventListener('click', doLoad);
+      }
+    }
+
+    function renderMessages(msgs, force = false) {
+      const box = $('messages-list'), filter = $('thread-search-input').value.trim().toLowerCase();
+      const filtered = filter ? msgs.filter((m) => (m.text || '').toLowerCase().includes(filter)) : msgs;
+      const sig = `${state.selectMode}|${state.selectedMsgIds.size}|${filter}|${filtered.map((m) => `${m.id}:${(m.text || '').length}:${(m.seenBy || []).length}:${JSON.stringify(m.reactions || {})}:${m.pending ? 1 : 0}`).join(',')}`;
+      if (!force && sig === state.lastMsgsSig) return;
+      state.lastMsgsSig = sig;
+      box.innerHTML = '';
+      if (!filtered.length) { box.innerHTML = '<div class="text-center text-xs text-slate-500 py-10">Say hello to start the conversation!</div>'; return; }
+
+      filtered.forEach((m) => {
+        const mine = m.senderUid === state.user.uid || m.sender === 'me', isVx = state.activeThread?.type === 'vibex';
+        const wrap = document.createElement('div');
+        wrap.className = 'flex ' + (mine ? 'justify-end' : 'justify-start') + ' items-end gap-2';
+        wrap.dataset.msgId = m.id;
+        const canDel = (mine || isOwner(state.user)) && !isVx;
+        const seenOthers = (m.seenBy || []).filter((u) => u !== state.user.uid).length > 0;
+        const receipt = mine && !isVx ? (m.pending ? '<span class="opacity-70">Sending...</span>' : seenOthers ? '<span class="text-cyan-200 font-black">✓✓</span>' : '<span class="opacity-80">✓</span>') : '';
+        const rx = m.reactions || {};
+        const rxHtml = Object.entries(rx).filter(([, arr]) => Array.isArray(arr) && arr.length > 0)
+          .map(([em, arr]) => `<button type="button" data-rx="${em}" class="btn-rx px-1.5 py-0.5 rounded-full text-[10px] font-bold ${arr.includes(state.user.uid) ? 'bg-cyan-400/30 border border-cyan-300/60 text-white' : 'bg-slate-950/60 border border-slate-700 text-slate-200'}">${em} ${arr.length}</button>`).join('');
+        const replyHtml = m.replyTo ? `<div class="mb-1.5 px-2.5 py-1 rounded-xl bg-black/25 border-l-2 border-cyan-300"><div class="text-[9px] font-black text-cyan-200">${esc(m.replyTo.senderName || 'Member')}</div><div class="text-[10px] opacity-85 truncate">${esc(m.replyTo.text || 'Media')}</div></div>` : '';
+
+        wrap.innerHTML = (state.selectMode ? `<input type="checkbox" ${state.selectedMsgIds.has(m.id) ? 'checked' : ''} class="accent-cyan-400 w-4 h-4 mb-2" />` : '')
+          + `<div class="max-w-[85%] sm:max-w-[72%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${mine ? 'bg-gradient-to-br from-blue-600 to-cyan-600 text-white rounded-br-sm' : 'bg-slate-900 border border-slate-800 text-slate-100 rounded-bl-sm'}">`
+          + (!mine && state.activeThread?.type === 'group' ? `<div class="text-[10px] font-bold text-cyan-300 mb-0.5">${esc(m.senderName || 'Member')}</div>` : '')
+          + replyHtml
+          + (m.image ? `<img src="${m.image}" loading="lazy" alt="Photo" class="msg-img max-w-[240px] max-h-[280px] object-cover rounded-xl mb-1 cursor-pointer" />` : '')
+          + (m.mediaId ? '<div class="chunk-media-slot mb-1"></div>' : '')
+          + (!m.mediaId && m.audio ? '<div class="inline-audio-slot mt-1"></div>' : '')
+          + (m.text ? `<div class="whitespace-pre-wrap break-words">${esc(m.text)}</div>` : '')
+          + (rxHtml ? `<div class="flex flex-wrap gap-1 mt-1.5">${rxHtml}</div>` : '')
+          + `<div class="flex items-center justify-between gap-3 mt-1.5 text-[9px] opacity-80">`
+          + (!isVx ? `<div class="flex items-center gap-1.5 flex-wrap">${REACTIONS.map((em) => `<button type="button" data-rx="${em}" class="btn-rx opacity-60 hover:opacity-100 text-[10px]">${em}</button>`).join('')}<button type="button" class="btn-reply hover:underline">Reply</button><button type="button" class="btn-pin hover:underline">Pin</button>${canDel ? '<button type="button" class="btn-del-one hover:text-rose-300">Delete</button>' : ''}</div>` : '<span></span>')
+          + `<span class="shrink-0">${receipt}</span></div></div>`;
+
+        const imgEl = wrap.querySelector('.msg-img');
+        if (imgEl) imgEl.addEventListener('click', () => { $('lightbox-img').src = m.image; $('modal-lightbox').classList.remove('hidden'); });
+        const chunkSlot = wrap.querySelector('.chunk-media-slot');
+        if (chunkSlot) hydrateMediaBox(chunkSlot, m);
+        const audioSlot = wrap.querySelector('.inline-audio-slot');
+        if (audioSlot) {
+          let src = state.mediaBlobCache.get(m.id);
+          if (!src) { try { src = b64ToBlobUrl(m.audio, m.audioMime || 'audio/mp4'); state.mediaBlobCache.set(m.id, src); } catch { src = m.audio; } }
+          audioSlot.innerHTML = `<audio controls playsinline src="${src}" class="max-w-[225px] h-9"></audio>`;
+        }
+        const chk = wrap.querySelector('input[type="checkbox"]');
+        if (chk) chk.addEventListener('change', () => { chk.checked ? state.selectedMsgIds.add(m.id) : state.selectedMsgIds.delete(m.id); $('bulk-count').textContent = `${state.selectedMsgIds.size} selected`; });
+        wrap.querySelectorAll('.btn-rx').forEach((rb) => rb.addEventListener('click', () => {
+          const em = rb.dataset.rx, cur = (m.reactions?.[em] || []).includes(state.user.uid);
+          setDoc(doc(db, 'vl_messages', m.id), { reactions: { [em]: cur ? arrayRemove(state.user.uid) : arrayUnion(state.user.uid) } }, { merge: true }).catch(() => {});
+        }));
+        const repBtn = wrap.querySelector('.btn-reply');
+        if (repBtn) repBtn.addEventListener('click', () => {
+          state.replyTo = { id: m.id, senderName: m.senderName || 'Member', text: m.text || 'Media' };
+          $('reply-preview-label').textContent = `Replying to ${state.replyTo.senderName}`;
+          $('reply-preview-text').textContent = state.replyTo.text;
+          $('reply-preview-bar').classList.remove('hidden'); $('message-input').focus();
+        });
+        const pinBtn = wrap.querySelector('.btn-pin');
+        if (pinBtn) pinBtn.addEventListener('click', () => {
+          setDoc(doc(db, 'vl_pins', state.activeThread.id), { msgId: m.id, senderName: m.senderName || 'Member', text: m.text || 'Media', ts: Date.now() }).then(() => toast('Pinned!', 'ok')).catch(() => {});
+        });
+        const delBtn = wrap.querySelector('.btn-del-one');
+        if (delBtn) delBtn.addEventListener('click', () => deleteMessageFully(m).catch((e) => toast(e.message, 'err')));
+        box.appendChild(wrap);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    $('btn-close-lightbox').addEventListener('click', () => $('modal-lightbox').classList.add('hidden'));
+    $('btn-toggle-select').addEventListener('click', () => { state.selectMode = !state.selectMode; state.selectedMsgIds.clear(); $('bulk-action-bar').classList.toggle('hidden', !state.selectMode); $('bulk-count').textContent = '0 selected'; renderMessages(state.messages, true); });
+    $('btn-bulk-cancel').addEventListener('click', () => { state.selectMode = false; state.selectedMsgIds.clear(); $('bulk-action-bar').classList.add('hidden'); renderMessages(state.messages, true); });
+    $('btn-bulk-delete').addEventListener('click', async () => {
+      for (const id of state.selectedMsgIds) { const m = state.messages.find((x) => x.id === id) || { id }; await deleteMessageFully(m).catch(() => {}); }
+      state.selectMode = false; state.selectedMsgIds.clear(); $('bulk-action-bar').classList.add('hidden'); toast('Deleted selected', 'ok');
+    });
+
+    function guardSendAllowed() {
+      if (!state.activeThread) return false;
+      if (!canPostInActiveThread()) { toast('Only Website Owners can post in Announcements.', 'err'); return false; }
+      if (state.profile?.muted && !isOwner(state.user)) { toast('You are muted.', 'err'); return false; }
+      if (state.config.maintenanceMode && !isOwner(state.user)) { toast('Maintenance Mode active.', 'err'); return false; }
+      if (state.activeThread.type === 'dm' && (state.profile?.blockedUids || []).includes(state.activeThread.peerUid)) { toast('Unblock this user first.', 'err'); return false; }
+      return true;
+    }
+
+    $('message-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = $('message-input').value.trim(); if (!text || !guardSendAllowed()) return;
+      $('message-input').value = '';
+      if (state.activeThread.type === 'vibex') {
+        state.vibexMsgs.push({ id: 'u' + Date.now(), sender: 'me', text, ts: Date.now() }); renderMessages(state.vibexMsgs, true);
+        const reply = await runVibeX(text);
+        state.vibexMsgs.push({ id: 'v' + Date.now(), sender: 'vibex', text: reply, ts: Date.now() }); renderMessages(state.vibexMsgs, true); return;
+      }
+      const payload = {
+        threadId: state.activeThread.id, senderUid: state.user.uid, senderName: displayNameOf(state.profile),
+        text, reactions: {}, seenBy: [state.user.uid], ts: Date.now(),
+        ...(state.replyTo ? { replyTo: state.replyTo } : {})
+      };
+      clearReply();
+      setDoc(doc(db, 'vl_typing', state.activeThread.id), { [state.user.uid]: { name: displayNameOf(state.profile), ts: 0 } }, { merge: true }).catch(() => {});
+      await addDoc(collection(db, 'vl_messages'), payload).catch((err) => toast(err.message, 'err'));
+    });
+
+    // --- CSP-Safe Pure-JS Arithmetic Parser & VibeX AI ---
+    function evalSafeMath(expr) {
+      const clean = expr.replace(/\s+/g, '');
+      const tokens = clean.match(/\d*\.?\d+|[+\-*/^()%]/g);
+      if (!tokens || tokens.join('') !== clean) return null;
+      let pos = 0;
+      const peek = () => tokens[pos], next = () => tokens[pos++];
+      function parseExpr() { let v = parseTerm(); while (peek() === '+' || peek() === '-') { const op = next(), r = parseTerm(); v = op === '+' ? v + r : v - r; } return v; }
+      function parseTerm() { let v = parsePow(); while (peek() === '*' || peek() === '/' || peek() === '%') { const op = next(), r = parsePow(); v = op === '*' ? v * r : op === '/' ? v / r : v % r; } return v; }
+      function parsePow() { let v = parseUnary(); if (peek() === '^') { next(); v = Math.pow(v, parsePow()); } return v; }
+      function parseUnary() {
+        if (peek() === '-') { next(); return -parseUnary(); }
+        if (peek() === '+') { next(); return parseUnary(); }
+        if (peek() === '(') { next(); const v = parseExpr(); if (next() !== ')') throw new Error('bad'); return v; }
+        const n = parseFloat(next()); if (Number.isNaN(n)) throw new Error('bad'); return n;
+      }
+      try { const res = parseExpr(); return pos === tokens.length && Number.isFinite(res) ? res : null; } catch { return null; }
+    }
+
+    async function runVibeX(q) {
+      const low = q.toLowerCase().trim();
+      const lin = low.match(/^solve\s+(-?\d*\.?\d*)x\s*([+-]\s*\d+\.?\d*)?\s*=\s*(-?\d+\.?\d*)$/);
+      if (lin) {
+        const a = lin[1] === '' || lin[1] === '+' ? 1 : lin[1] === '-' ? -1 : parseFloat(lin[1]);
+        const b = lin[2] ? parseFloat(lin[2].replace(/\s+/g, '')) : 0, c = parseFloat(lin[3]);
+        if (a !== 0) return `Linear Solution:\nx = ${(c - b) / a}`;
+      }
+      const km = low.match(/^(-?\d+\.?\d*)\s*km\s+to\s+miles?$/);
+      if (km) return `${km[1]} km = ${(parseFloat(km[1]) * 0.621371).toFixed(3)} miles`;
+      const kg = low.match(/^(-?\d+\.?\d*)\s*kg\s+to\s+lbs?$/);
+      if (kg) return `${kg[1]} kg = ${(parseFloat(kg[1]) * 2.20462).toFixed(2)} lbs`;
+      const cf = low.match(/^(-?\d+\.?\d*)\s*c\s+to\s+f$/);
+      if (cf) return `${cf[1]}°C = ${((parseFloat(cf[1]) * 9) / 5 + 32).toFixed(1)}°F`;
+      const mathVal = evalSafeMath(q);
+      if (mathVal !== null) return `Result: ${mathVal}`;
+      if (low.startsWith('wiki ')) {
+        try { const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q.slice(5).trim())}`); if (r.ok) { const d = await r.json(); if (d.extract) return `${d.title}:\n${d.extract}`; } } catch {}
+      }
+      return `VibeX heard: "${q}". Try "25 * 48", "solve 2x + 5 = 17", "10 km to miles", "30 c to f", "70 kg to lbs", or "wiki Mars".`;
+    }
+
+    // --- Photo, Video & Voice Uploads ---
+    $('btn-attach-photo').addEventListener('click', () => { if (guardSendAllowed() && state.activeThread.type !== 'vibex') $('photo-input').click(); });
+    $('photo-input').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0]; e.target.value = ''; if (!file || !guardSendAllowed() || state.activeThread.type === 'vibex') return;
+      try {
+        setUploadProgress(true, 'Compressing photo...', 50);
+        const image = await compressImageToDataUrl(file);
+        await addDoc(collection(db, 'vl_messages'), { threadId: state.activeThread.id, senderUid: state.user.uid, senderName: displayNameOf(state.profile), image, reactions: {}, seenBy: [state.user.uid], ts: Date.now() });
+        toast('Photo sent!', 'ok');
+      } catch (err) { toast(err.message, 'err'); } finally { setUploadProgress(false); }
+    });
+
+    $('btn-attach-video').addEventListener('click', () => { if (guardSendAllowed() && state.activeThread.type !== 'vibex') $('video-input').click(); });
+    $('video-input').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0]; e.target.value = ''; if (!file || !guardSendAllowed() || state.activeThread.type === 'vibex') return;
+      if (file.size > MAX_VIDEO_BYTES) return toast('Max video size is 15 MB.', 'err');
+      try {
+        const meta = await uploadChunkedMedia(file, file.type || 'video/mp4', 'video', file.name);
+        await addDoc(collection(db, 'vl_messages'), { threadId: state.activeThread.id, senderUid: state.user.uid, senderName: displayNameOf(state.profile), mediaId: meta.mediaId, mediaKind: 'video', mediaMime: meta.mime, mediaSize: meta.totalSize, reactions: {}, seenBy: [state.user.uid], ts: Date.now() });
+        toast('Video sent!', 'ok');
+      } catch (err) { toast(err.message, 'err'); }
+    });
+
+    $('btn-mic-record').addEventListener('click', async () => {
+      if (!guardSendAllowed() || state.activeThread.type === 'vibex' || typeof MediaRecorder === 'undefined') return;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        const mime = pickVoiceMime(); state.activeVoiceMime = mime || 'audio/mp4'; state.voiceChunks = []; state.voiceSeconds = 0;
+        const opts = { audioBitsPerSecond: 32000 }; if (mime) opts.mimeType = mime;
+        state.mediaRecorder = new MediaRecorder(stream, opts);
+        state.mediaRecorder.ondataavailable = (ev) => { if (ev.data?.size > 0) state.voiceChunks.push(ev.data); };
+        state.mediaRecorder.start(250);
+        $('voice-recorder-ui').classList.remove('hidden'); $('voice-timer').textContent = '0:00';
+        state.voiceTimerInt = setInterval(() => { state.voiceSeconds++; $('voice-timer').textContent = `${Math.floor(state.voiceSeconds / 60)}:${String(state.voiceSeconds % 60).padStart(2, '0')}`; }, 1000);
+      } catch (err) { toast(err.message || 'Mic denied', 'err'); }
+    });
+    function stopVoiceCleanup() {
+      clearInterval(state.voiceTimerInt); $('voice-recorder-ui').classList.add('hidden');
+      if (state.mediaRecorder) { try { state.mediaRecorder.stream.getTracks().forEach((t) => t.stop()); } catch {} state.mediaRecorder = null; }
+    }
+    $('btn-voice-discard').addEventListener('click', () => { if (state.mediaRecorder) { state.mediaRecorder.onstop = null; try { state.mediaRecorder.stop(); } catch {} } stopVoiceCleanup(); });
+    $('btn-voice-send').addEventListener('click', () => {
+      const rec = state.mediaRecorder; if (!rec) return;
+      rec.onstop = async () => {
+        const mime = rec.mimeType || state.activeVoiceMime || 'audio/mp4', blob = new Blob(state.voiceChunks, { type: mime });
+        stopVoiceCleanup(); if (blob.size < 200) return;
+        try {
+          const dataUrl = await readAsDataURL(blob);
+          if (dataUrl.length <= MAX_INLINE_AUDIO_CHARS) {
+            await addDoc(collection(db, 'vl_messages'), { threadId: state.activeThread.id, senderUid: state.user.uid, senderName: displayNameOf(state.profile), audio: dataUrl, audioMime: mime, reactions: {}, seenBy: [state.user.uid], ts: Date.now() });
+          } else {
+            const meta = await uploadChunkedMedia(blob, mime, 'audio', 'voice.mp4');
+            await addDoc(collection(db, 'vl_messages'), { threadId: state.activeThread.id, senderUid: state.user.uid, senderName: displayNameOf(state.profile), mediaId: meta.mediaId, mediaKind: 'audio', mediaMime: mime, mediaSize: meta.totalSize, reactions: {}, seenBy: [state.user.uid], ts: Date.now() });
+          }
+          toast('Voice note sent!', 'ok');
+        } catch (err) { toast(err.message, 'err'); }
+      };
+      try { rec.stop(); } catch { stopVoiceCleanup(); }
+    });
+
+    // --- Clubs & Manage Group ---
+    $('btn-open-create-group').addEventListener('click', () => $('modal-create-group').classList.remove('hidden'));
+    $('btn-close-create-group').addEventListener('click', () => $('modal-create-group').classList.add('hidden'));
+    $('btn-submit-create-group').addEventListener('click', async () => {
+      const name = $('cg-name').value.trim(); if (!name) return toast('Enter a Club name', 'err');
+      await addDoc(collection(db, 'vl_groups'), { name, desc: $('cg-desc').value.trim(), accent: state.cgAccent, access: $('cg-access').value, joinCode: genCode(), creatorUid: state.user.uid, admins: [state.user.uid], members: [state.user.uid], createdAt: Date.now() }).catch((err) => toast(err.message, 'err'));
+      $('cg-name').value = ''; $('cg-desc').value = ''; $('modal-create-group').classList.add('hidden'); toast(`Club "${name}" created!`, 'ok');
+    });
+
+    function openManageGroup(groupId) {
+      state.mgGroupId = groupId; state.mgTab = 'controls';
+      document.querySelectorAll('#mg-tabs-bar .mg-tab').forEach((b) => { b.dataset.active = b.dataset.mgTab === 'controls' ? 'true' : 'false'; });
+      $('manageGroupModal').classList.remove('hidden'); renderManageGroupBody();
+    }
+    $('btn-manage-group').addEventListener('click', () => { if (state.activeThread?.type === 'group') openManageGroup(state.activeThread.groupId); });
+    $('btn-close-mg').addEventListener('click', () => $('manageGroupModal').classList.add('hidden'));
+    $('mg-tabs-bar').addEventListener('click', (e) => {
+      const b = e.target.closest('.mg-tab'); if (!b) return;
+      state.mgTab = b.dataset.mgTab;
+      document.querySelectorAll('#mg-tabs-bar .mg-tab').forEach((x) => { x.dataset.active = x === b ? 'true' : 'false'; });
+      renderManageGroupBody();
+    });
+
+    function renderManageGroupBody() {
+      const g = state.groups.find((x) => x.id === state.mgGroupId); if (!g) return $('manageGroupModal').classList.add('hidden');
+      const mems = memberIdsOf(g), adms = adminIdsOf(g), sys = SYSTEM_GROUPS.includes(g.id) || g.isSystemGroup;
+      const canAdmin = isOwner(state.user) || adms.includes(state.user.uid);
+      const reqs = state.allRequests.filter((r) => r.groupId === g.id && r.status === 'pending');
+      $('mg-title').textContent = g.name; $('mg-subtitle').textContent = `Code: ${g.joinCode} • ${mems.length} members`;
+      $('mg-reqs-count').textContent = reqs.length ? `(${reqs.length})` : '';
+      const body = $('mg-body');
+      if (state.mgTab === 'controls') {
+        body.innerHTML = `<div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between"><div><div class="text-[10px] text-slate-400 uppercase font-bold">Join Code</div><div class="text-base font-mono font-black text-cyan-300">${esc(g.joinCode)}</div></div><div class="flex gap-1.5"><button type="button" data-mg-act="copycode" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-white">Copy</button>${canAdmin && !sys ? '<button type="button" data-mg-act="regencode" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/20 text-xs font-bold text-cyan-300">Regen</button>' : ''}</div></div>`
+          + (canAdmin && !sys ? `<select id="mg-access-sel" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white"><option value="open" ${g.access === 'open' ? 'selected' : ''}>Open</option><option value="invite" ${g.access === 'invite' ? 'selected' : ''}>Invite Only</option><option value="closed" ${g.access === 'closed' ? 'selected' : ''}>Closed</option></select><button type="button" data-mg-act="delgroup" class="w-full py-2 rounded-xl bg-rose-600/20 border border-rose-500/40 text-rose-300 text-xs font-extrabold">Delete Club</button>` : '');
+      } else if (state.mgTab === 'reqs') {
+        body.innerHTML = reqs.map((r) => `<div class="p-3 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2"><div><div class="text-xs font-extrabold text-white">${esc(r.name)} @${esc(r.username)}</div><div class="text-[11px] text-slate-400">${esc(r.note || '')}</div></div>${canAdmin ? `<div class="flex gap-1.5"><button type="button" data-mg-act="accreq" data-id="${esc(r.id)}" data-uid="${esc(r.uid)}" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-black">Accept</button><button type="button" data-mg-act="decreq" data-id="${esc(r.id)}" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold">Decline</button></div>` : ''}</div>`).join('') || '<div class="text-xs text-slate-500 text-center py-6">No pending requests.</div>';
+      } else if (state.mgTab === 'members') {
+        body.innerHTML = mems.map((uid) => {
+          const u = state.usersMap[uid] || { displayName: 'Member', username: 'user' };
+          const targetOwner = isOwner(u), isGAdmin = adms.includes(uid), allowMod = canAdmin && !targetOwner && (isOwner(state.user) || uid !== state.user.uid);
+          return `<div class="p-2.5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2"><div><div class="text-xs font-extrabold text-white">${esc(displayNameOf(u))} ${targetOwner ? '<span class="text-amber-300">★</span>' : isGAdmin ? '<span class="text-cyan-300">Admin</span>' : ''}</div><div class="text-[10px] text-slate-400">@${esc(u.username || 'user')}</div></div>${targetOwner ? '<span class="text-[10px] text-amber-300 font-bold">Protected</span>' : allowMod ? `<div class="flex gap-1"><button type="button" data-mg-act="toggleadm" data-uid="${esc(uid)}" class="px-2 py-1 rounded-lg bg-slate-800 text-[10px] font-bold text-cyan-300">${isGAdmin ? 'Demote' : 'Make Admin'}</button><button type="button" data-mg-act="kickmem" data-uid="${esc(uid)}" class="px-2 py-1 rounded-lg bg-rose-600/20 text-[10px] font-bold text-rose-300">Remove</button></div>` : ''}</div>`;
+        }).join('');
+      } else {
+        body.innerHTML = `<input id="mg-rename" type="text" value="${esc(g.name)}" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" ${canAdmin && !sys ? '' : 'disabled'} /><input id="mg-redesc" type="text" value="${esc(g.desc || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" ${canAdmin ? '' : 'disabled'} />${canAdmin ? '<button type="button" data-mg-act="saveinfo" class="w-full py-2 rounded-xl vibe-btn text-slate-950 text-xs font-black">Save Info</button>' : ''}`;
+      }
+    }
+    $('mg-body').addEventListener('change', async (e) => { if (e.target.id === 'mg-access-sel' && state.mgGroupId) await setDoc(doc(db, 'vl_groups', state.mgGroupId), { access: e.target.value }, { merge: true }); });
+    $('mg-body').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-mg-act]'); if (!btn) return;
+      const g = state.groups.find((x) => x.id === state.mgGroupId); if (!g) return;
+      const act = btn.dataset.mgAct, tUid = btn.dataset.uid, sys = SYSTEM_GROUPS.includes(g.id) || g.isSystemGroup;
+      if (act === 'copycode') copyText(g.joinCode);
+      else if (act === 'regencode' && !sys) await setDoc(doc(db, 'vl_groups', g.id), { joinCode: genCode() }, { merge: true });
+      else if (act === 'delgroup' && !sys) handleTwoTap(btn, 'Delete Club', async () => { await deleteDoc(doc(db, 'vl_groups', g.id)); $('manageGroupModal').classList.add('hidden'); });
+      else if (act === 'accreq') { await setDoc(doc(db, 'vl_groups', g.id), Array.isArray(g.members) ? { members: arrayUnion(tUid) } : { ['members.' + tUid]: true }, { merge: true }); await setDoc(doc(db, 'vl_join_requests', btn.dataset.id), { status: 'accepted' }, { merge: true }); }
+      else if (act === 'decreq') await setDoc(doc(db, 'vl_join_requests', btn.dataset.id), { status: 'declined' }, { merge: true });
+      else if (act === 'toggleadm' || act === 'kickmem') {
+        if (isOwner(state.usersMap[tUid])) return toast('Protected Owner.', 'err');
+        if (act === 'toggleadm') { const isGA = adminIdsOf(g).includes(tUid); await setDoc(doc(db, 'vl_groups', g.id), Array.isArray(g.admins) ? { admins: isGA ? arrayRemove(tUid) : arrayUnion(tUid) } : { ['admins.' + tUid]: !isGA }, { merge: true }); }
+        else await setDoc(doc(db, 'vl_groups', g.id), Array.isArray(g.members) ? { members: arrayRemove(tUid), admins: arrayRemove(tUid) } : { ['members.' + tUid]: false, ['admins.' + tUid]: false }, { merge: true });
+      } else if (act === 'saveinfo') {
+        const patch = { desc: $('mg-body').querySelector('#mg-redesc').value.trim() };
+        if (!sys) patch.name = $('mg-body').querySelector('#mg-rename').value.trim() || g.name;
+        await setDoc(doc(db, 'vl_groups', g.id), patch, { merge: true }); toast('Saved', 'ok');
+      }
+    });
+
+    // --- Profile & Settings ---
+    $('btn-header-notif').addEventListener('click', () => { state.notifEnabled = !state.notifEnabled; toast(state.notifEnabled ? 'Notifications ON' : 'Notifications OFF'); });
+    $('btn-header-shield').addEventListener('click', () => {
+      state.privacyShield = !state.privacyShield;
+      $('remote-video').classList.toggle('privacy-blur', state.privacyShield);
+      $('local-video').classList.toggle('privacy-blur', state.privacyShield);
+      toast(state.privacyShield ? 'Privacy Shield ON' : 'Privacy Shield OFF');
+    });
+    function openSettingsModal() {
+      const p = state.profile || {};
+      $('settings-handle').textContent = '@' + (p.username || 'user'); $('settings-email').textContent = p.email || '';
+      $('settings-name').value = displayNameOf(p); $('settings-username').value = p.username || ''; $('settings-bio').value = p.bio || '';
+      state.settingsAccent = p.accent || ACCENTS[1];
+      renderAccentPicker('settings-accent-picker', state.settingsAccent, (c) => state.settingsAccent = c);
+      const bl = $('settings-blocked-list'); bl.innerHTML = '';
+      const blocked = p.blockedUids || []; if (!blocked.length) bl.textContent = 'No blocked users.';
+      blocked.forEach((uid) => {
+        const u = state.usersMap[uid] || { displayName: 'User', username: uid.slice(0, 6) };
+        const r = document.createElement('div'); r.className = 'flex items-center justify-between p-2 rounded-xl bg-slate-900 border border-slate-800';
+        r.innerHTML = `<span class="text-white font-bold">${esc(displayNameOf(u))} (@${esc(u.username || 'user')})</span><button type="button" class="text-cyan-300 font-bold">Unblock</button>`;
+        r.querySelector('button').addEventListener('click', async () => { await setDoc(doc(db, 'vl_users', state.user.uid), { blockedUids: arrayRemove(uid) }, { merge: true }); r.remove(); toast('Unblocked', 'ok'); });
+        bl.appendChild(r);
+      });
+      $('delete-confirm-input').value = ''; $('modal-settings').classList.remove('hidden');
+    }
+    $('btn-header-settings').addEventListener('click', openSettingsModal);
+    $('me-profile-card').addEventListener('click', openSettingsModal);
+    $('btn-close-settings').addEventListener('click', () => $('modal-settings').classList.add('hidden'));
+    $('btn-copy-handle').addEventListener('click', () => copyText('@' + (state.profile?.username || 'user')));
+    $('wallpaper-picker').addEventListener('click', (e) => {
+      const b = e.target.closest('.wp-btn'); if (!b) return;
+      state.wallpaper = b.dataset.wp; safeLS.set('vl_wallpaper', state.wallpaper); applyWallpaper(); toast('Wallpaper updated');
+    });
+    $('btn-save-profile').addEventListener('click', async () => {
+      try { await migrateUsername($('settings-name').value.trim(), $('settings-username').value, { bio: $('settings-bio').value.trim() }); $('modal-settings').classList.add('hidden'); toast('Profile updated!', 'ok'); }
+      catch (err) { toast(err.message, 'err'); }
+    });
+    $('btn-change-password').addEventListener('click', async () => {
+      const np = $('settings-new-pass').value; if (np.length < 6) return toast('6+ chars required', 'err');
+      try { await updatePassword(auth.currentUser, np); $('settings-new-pass').value = ''; toast('Password updated!', 'ok'); }
+      catch (e) { toast(e.code === 'auth/requires-recent-login' ? 'Sign in again to change password.' : e.message, 'err'); }
+    });
+    $('btn-logout').addEventListener('click', () => { $('modal-settings').classList.add('hidden'); signOut(auth); });
+    $('btn-delete-account').addEventListener('click', async () => {
+      if ($('delete-confirm-input').value.trim() !== 'DELETE') return toast('Type DELETE to confirm.', 'err');
+      try {
+        const uid = state.user.uid, em = normEmail(state.user.email), un = cleanHandle(state.profile?.username || '');
+        if (em) await deleteDoc(doc(db, 'vl_email_locks', emailLockKey(em))).catch(() => {});
+        if (un) await deleteDoc(doc(db, 'vl_usernames', un)).catch(() => {});
+        await deleteDoc(doc(db, 'vl_users', uid)); await deleteUser(auth.currentUser);
+        $('modal-settings').classList.add('hidden'); toast('Account deleted', 'ok');
+      } catch (e) { toast(e.code === 'auth/requires-recent-login' ? 'Sign in again before deleting.' : e.message, 'err'); }
+    });
+
+    // --- 1-on-1 HD WebRTC Calls + Screen Share Audio Mixer + iPad Live Stage Board ---
+    const RTC_CFG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+    async function getLocalMedia(video = true) {
+      const h = parseInt($('call-quality-select').value, 10) || 720;
+      return navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        video: video ? { width: { ideal: Math.round(h * 16 / 9) }, height: { ideal: h }, frameRate: { ideal: 24, max: 30 }, facingMode: state.facingMode } : false
+      });
+    }
+    async function tuneVideoSender(sender, isScreen = false) {
+      if (!sender?.getParameters) return;
+      try { const p = sender.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}]; p.encodings[0].maxBitrate = isScreen ? 1200000 : 1400000; p.encodings[0].maxFramerate = isScreen ? 20 : 24; await sender.setParameters(p); } catch {}
+    }
+    async function flushPendingIce() {
+      while (state.pendingIce.length && state.pc?.currentRemoteDescription) {
+        const c = state.pendingIce.shift(); await state.pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+      }
+    }
+    function attachRemoteTrack(ev) {
+      const rv = $('remote-video'), ms = rv.srcObject instanceof MediaStream ? rv.srcObject : new MediaStream();
+      const tracks = ev.streams?.[0] ? ev.streams[0].getTracks() : (ev.track ? [ev.track] : []);
+      tracks.forEach((tr) => { if (!ms.getTracks().some((x) => x.id === tr.id)) ms.addTrack(tr); });
+      rv.srcObject = ms; rv.muted = false; rv.play().catch(() => {}); $('call-status').textContent = 'Connected HD';
+    }
+    async function sendRenegOffer() {
+      if (!state.pc || !state.activeCallId) return;
+      try {
+        const seq = Date.now(), offer = await state.pc.createOffer();
+        await state.pc.setLocalDescription(offer);
+        await setDoc(doc(db, 'vl_calls', state.activeCallId), { renegOffer: { type: offer.type, sdp: offer.sdp, from: state.user.uid, seq } }, { merge: true });
+      } catch {}
+    }
+    function subscribeCallUpdates(callRef, remoteIceCol) {
+      state.callUnsub = onSnapshot(callRef, async (d) => {
+        const data = d.data(); if (!data || data.status === 'ended') { endCall(false); return; }
+        if (state.isCaller && data.answer && !state.pc.currentRemoteDescription) { await state.pc.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(() => {}); await flushPendingIce(); }
+        if (data.renegOffer && data.renegOffer.from !== state.user.uid && data.renegOffer.seq > state.lastRenegOfferSeq) {
+          state.lastRenegOfferSeq = data.renegOffer.seq;
+          await state.pc.setRemoteDescription(new RTCSessionDescription({ type: data.renegOffer.type, sdp: data.renegOffer.sdp })).catch(() => {});
+          await flushPendingIce();
+          const ans = await state.pc.createAnswer(); await state.pc.setLocalDescription(ans);
+          await setDoc(callRef, { renegAnswer: { type: ans.type, sdp: ans.sdp, from: state.user.uid, seq: data.renegOffer.seq } }, { merge: true });
+        }
+        if (data.renegAnswer && data.renegAnswer.from !== state.user.uid && data.renegAnswer.seq > state.lastRenegAnswerSeq) {
+          state.lastRenegAnswerSeq = data.renegAnswer.seq;
+          await state.pc.setRemoteDescription(new RTCSessionDescription({ type: data.renegAnswer.type, sdp: data.renegAnswer.sdp })).catch(() => {});
+          await flushPendingIce();
+        }
+      });
+      state.sigUnsub = onSnapshot(collection(db, 'vl_calls', callRef.id, remoteIceCol), (snap) => {
+        snap.docChanges().forEach((ch) => {
+          if (ch.type !== 'added') return;
+          const cand = ch.doc.data();
+          if (state.pc?.currentRemoteDescription) state.pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+          else state.pendingIce.push(cand);
+        });
+      });
+    }
+
+    async function startCall(video) {
+      if (!state.activeThread || state.activeThread.type === 'vibex') return;
+      try {
+        state.isCaller = true; state.pendingIce = []; state.lastRenegOfferSeq = 0; state.lastRenegAnswerSeq = 0;
+        state.localStream = await getLocalMedia(video);
+        $('local-video').srcObject = state.localStream; $('call-title').textContent = $('thread-title').textContent; $('call-status').textContent = 'Calling...'; $('callOverlay').classList.remove('hidden');
+        if ('wakeLock' in navigator) state.wakeLock = await navigator.wakeLock.request('screen').catch(() => null);
+        state.pc = new RTCPeerConnection(RTC_CFG);
+        state.localStream.getTracks().forEach((t) => state.pc.addTrack(t, state.localStream));
+        const vs = state.pc.getSenders().find((s) => s.track?.kind === 'video'); if (vs) tuneVideoSender(vs, false);
+        state.pc.ontrack = attachRemoteTrack;
+        const callRef = await addDoc(collection(db, 'vl_calls'), { callerUid: state.user.uid, callerName: displayNameOf(state.profile), calleeUid: state.activeThread.type === 'dm' ? state.activeThread.peerUid : state.activeThread.groupId, video, status: 'ringing', createdAt: Date.now() });
+        state.activeCallId = callRef.id;
+        state.pc.onicecandidate = (ev) => { if (ev.candidate) addDoc(collection(db, 'vl_calls', callRef.id, 'callerIce'), ev.candidate.toJSON()).catch(() => {}); };
+        const offer = await state.pc.createOffer(); await state.pc.setLocalDescription(offer);
+        await setDoc(callRef, { offer: { type: offer.type, sdp: offer.sdp } }, { merge: true });
+        subscribeCallUpdates(callRef, 'calleeIce');
+      } catch (e) { toast(e.message || 'Could not start call', 'err'); endCall(false); }
+    }
+
+    $('btn-voice-call').addEventListener('click', () => startCall(false));
+    $('btn-video-call').addEventListener('click', () => startCall(true));
+    $('btn-decline-call').addEventListener('click', async () => {
+      const id = $('incoming-call-overlay').dataset.callId;
+      if (id) await setDoc(doc(db, 'vl_calls', id), { status: 'ended' }, { merge: true }).catch(() => {});
+      $('incoming-call-overlay').classList.add('hidden');
+    });
+    $('btn-accept-call').addEventListener('click', async () => {
+      const id = $('incoming-call-overlay').dataset.callId; $('incoming-call-overlay').classList.add('hidden'); if (!id) return;
+      try {
+        state.isCaller = false; state.pendingIce = []; state.lastRenegOfferSeq = 0; state.lastRenegAnswerSeq = 0;
+        const callRef = doc(db, 'vl_calls', id), snap = await getDoc(callRef), data = snap.data(); if (!data) return;
+        state.activeCallId = id; state.localStream = await getLocalMedia(!!data.video);
+        $('local-video').srcObject = state.localStream; $('call-title').textContent = data.callerName || 'HD Call'; $('call-status').textContent = 'Connecting...'; $('callOverlay').classList.remove('hidden');
+        if ('wakeLock' in navigator) state.wakeLock = await navigator.wakeLock.request('screen').catch(() => null);
+        state.pc = new RTCPeerConnection(RTC_CFG);
+        state.localStream.getTracks().forEach((t) => state.pc.addTrack(t, state.localStream));
+        const vs = state.pc.getSenders().find((s) => s.track?.kind === 'video'); if (vs) tuneVideoSender(vs, false);
+        state.pc.ontrack = attachRemoteTrack;
+        state.pc.onicecandidate = (ev) => { if (ev.candidate) addDoc(collection(db, 'vl_calls', id, 'calleeIce'), ev.candidate.toJSON()).catch(() => {}); };
+        await state.pc.setRemoteDescription(new RTCSessionDescription(data.offer)); await flushPendingIce();
+        const ans = await state.pc.createAnswer(); await state.pc.setLocalDescription(ans);
+        await setDoc(callRef, { answer: { type: ans.type, sdp: ans.sdp }, status: 'connected' }, { merge: true });
+        subscribeCallUpdates(callRef, 'callerIce');
+      } catch (e) { toast(e.message || 'Could not answer', 'err'); endCall(false); }
+    });
+
+    async function stopScreenShare() {
+      if (!state.isSharingScreen && !state.screenStream) return;
+      state.isSharingScreen = false;
+      $('screen-share-bar').classList.add('hidden'); $('screen-audio-controls').classList.add('hidden');
+      if (state.screenStream) { state.screenStream.getTracks().forEach((t) => t.stop()); state.screenStream = null; }
+      if (state.mixCtx) { try { await state.mixCtx.close(); } catch {} state.mixCtx = null; }
+      state.micGainNode = state.screenGainNode = null;
+      const rawMic = state.localStream?.getAudioTracks()[0], aSender = state.pc?.getSenders().find((s) => s.track?.kind === 'audio');
+      if (aSender && rawMic) await aSender.replaceTrack(rawMic).catch(() => {});
+      const camVid = state.localStream?.getVideoTracks()[0], vSender = state.pc?.getSenders().find((s) => s.track?.kind === 'video');
+      if (vSender) await vSender.replaceTrack(camVid || null).catch(() => {});
+      $('local-video').srcObject = state.localStream || null;
+      toast('Screen Share stopped');
+    }
+    $('btn-stop-screen').addEventListener('click', stopScreenShare);
+    $('screen-audio-vol').addEventListener('input', (e) => { if (state.screenGainNode && !state.screenAudioMuted) state.screenGainNode.gain.value = Number(e.target.value) / 100; });
+    $('btn-screen-audio-mute').addEventListener('click', () => {
+      state.screenAudioMuted = !state.screenAudioMuted;
+      if (state.screenGainNode) state.screenGainNode.gain.value = state.screenAudioMuted ? 0 : (Number($('screen-audio-vol').value) / 100);
+      $('btn-screen-audio-mute').textContent = state.screenAudioMuted ? 'Tab Audio OFF' : 'Tab Audio ON';
+    });
+
+    $('btn-call-screen').addEventListener('click', async () => {
+      if (state.isSharingScreen) { await stopScreenShare(); return; }
+      if (!navigator.mediaDevices?.getDisplayMedia) { toast('Opening Live Stage Board...', 'info'); $('btn-call-stage').click(); return; }
+      try {
+        const sStream = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1280, max: 1920 }, height: { ideal: 720, max: 1080 }, frameRate: { ideal: 15, max: 20 } }, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+        state.screenStream = sStream; state.isSharingScreen = true; state.screenAudioMuted = false;
+        const vt = sStream.getVideoTracks()[0];
+        if (vt) {
+          if ('contentHint' in vt) vt.contentHint = 'detail';
+          vt.onended = () => stopScreenShare();
+          let vSender = state.pc?.getSenders().find((s) => s.track?.kind === 'video');
+          if (vSender) { await vSender.replaceTrack(vt); await tuneVideoSender(vSender, true); }
+          else if (state.pc) { vSender = state.pc.addTrack(vt, sStream); await tuneVideoSender(vSender, true); await sendRenegOffer(); }
+        }
+        const micTrack = state.localStream?.getAudioTracks()[0], scrAudio = sStream.getAudioTracks()[0];
+        if (micTrack && scrAudio && state.pc) {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
+          const dest = ctx.createMediaStreamDestination();
+          const micGain = ctx.createGain(); micGain.gain.value = state.micMuted ? 0 : 1.35;
+          const scrGain = ctx.createGain(); scrGain.gain.value = Number($('screen-audio-vol').value) / 100;
+          ctx.createMediaStreamSource(new MediaStream([micTrack])).connect(micGain).connect(dest);
+          ctx.createMediaStreamSource(new MediaStream([scrAudio])).connect(scrGain).connect(dest);
+          state.mixCtx = ctx; state.micGainNode = micGain; state.screenGainNode = scrGain;
+          const aSender = state.pc.getSenders().find((s) => s.track?.kind === 'audio'), mixed = dest.stream.getAudioTracks()[0];
+          if (aSender && mixed) await aSender.replaceTrack(mixed);
+          $('screen-audio-controls').classList.remove('hidden'); $('btn-screen-audio-mute').textContent = 'Tab Audio ON';
+        } else $('screen-audio-controls').classList.add('hidden');
+        $('screen-share-bar').classList.remove('hidden'); $('local-video').srcObject = sStream;
+        toast('Screen Share active!', 'ok');
+      } catch (err) { if (err?.name !== 'AbortError' && err?.name !== 'NotAllowedError') toast(err.message, 'err'); }
+    });
+
+    $('call-quality-select').addEventListener('change', async () => {
+      if (state.isSharingScreen) return;
+      const vt = state.localStream?.getVideoTracks()[0]; if (!vt) return;
+      const h = parseInt($('call-quality-select').value, 10) || 720;
+      await vt.applyConstraints({ width: { ideal: Math.round(h * 16 / 9) }, height: { ideal: h } }).catch(() => {});
+      toast(`Quality set to ${h}p`);
+    });
+
+    async function endCall(notify = true) {
+      await stopScreenShare().catch(() => {});
+      if (notify && state.activeCallId) await setDoc(doc(db, 'vl_calls', state.activeCallId), { status: 'ended' }, { merge: true }).catch(() => {});
+      if (state.callUnsub) { state.callUnsub(); state.callUnsub = null; }
+      if (state.sigUnsub) { state.sigUnsub(); state.sigUnsub = null; }
+      if (state.pc) { state.pc.close(); state.pc = null; }
+      [state.localStream, state.stageStream].forEach((s) => s?.getTracks().forEach((t) => t.stop()));
+      state.localStream = state.stageStream = null; state.activeCallId = null; state.pendingIce = [];
+      state.wakeLock?.release().catch(() => {}); state.wakeLock = null;
+      $('remote-video').srcObject = null; $('local-video').srcObject = null;
+      $('stage-board-wrap').classList.add('hidden'); $('callOverlay').classList.add('hidden');
+    }
+    $('btn-call-end').addEventListener('click', () => endCall(true));
+    $('btn-call-shield').addEventListener('click', () => $('btn-header-shield').click());
+    $('btn-call-mute').addEventListener('click', () => {
+      state.micMuted = !state.micMuted;
+      state.localStream?.getAudioTracks().forEach((t) => { t.enabled = !state.micMuted; });
+      if (state.micGainNode) state.micGainNode.gain.value = state.micMuted ? 0 : 1.35;
+      toast(state.micMuted ? 'Mic Muted' : 'Mic Live');
+    });
+    $('btn-call-cam').addEventListener('click', () => { state.camOff = !state.camOff; state.localStream?.getVideoTracks().forEach((t) => { t.enabled = !state.camOff; }); toast(state.camOff ? 'Camera Off' : 'Camera On'); });
+    $('btn-call-flip').addEventListener('click', async () => {
+      if (state.isSharingScreen) return toast('Stop Screen Share first.');
+      state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+      try {
+        const ns = await getLocalMedia(true), vt = ns.getVideoTracks()[0];
+        const sender = state.pc?.getSenders().find((s) => s.track?.kind === 'video');
+        if (sender && vt) { await sender.replaceTrack(vt); await tuneVideoSender(sender, false); }
+        state.localStream?.getVideoTracks().forEach((t) => t.stop()); state.localStream = ns; $('local-video').srcObject = ns;
+      } catch { toast('Camera flip unavailable', 'err'); }
+    });
+
+    const stCanvas = $('stage-canvas'), stCtx = stCanvas.getContext('2d');
+    let drawing = false;
+    const stagePos = (e) => { const r = stCanvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * (stCanvas.width / r.width), y: (e.clientY - r.top) * (stCanvas.height / r.height) }; };
+    stCanvas.addEventListener('pointerdown', (e) => { drawing = true; const p = stagePos(e); stCtx.beginPath(); stCtx.moveTo(p.x, p.y); });
+    stCanvas.addEventListener('pointermove', (e) => { if (!drawing) return; const p = stagePos(e); stCtx.strokeStyle = $('stage-color').value; stCtx.lineWidth = 5; stCtx.lineCap = 'round'; stCtx.lineTo(p.x, p.y); stCtx.stroke(); });
+    stCanvas.addEventListener('pointerup', () => { drawing = false; });
+    stCanvas.addEventListener('pointerleave', () => { drawing = false; });
+    $('btn-stage-clear').addEventListener('click', () => { stCtx.fillStyle = '#070d1f'; stCtx.fillRect(0, 0, stCanvas.width, stCanvas.height); });
+    $('btn-stage-photo').addEventListener('click', () => $('stage-photo-input').click());
+    $('stage-photo-input').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (!f) return; const img = new Image(); img.onload = () => stCtx.drawImage(img, 0, 0, stCanvas.width, stCanvas.height); img.src = URL.createObjectURL(f); });
+    $('btn-call-stage').addEventListener('click', async () => {
+      stCtx.fillStyle = '#070d1f'; stCtx.fillRect(0, 0, stCanvas.width, stCanvas.height);
+      $('stage-board-wrap').classList.remove('hidden');
+      state.stageStream = stCanvas.captureStream(20);
+      const vt = state.stageStream.getVideoTracks()[0];
+      let sender = state.pc?.getSenders().find((s) => s.track?.kind === 'video');
+      if (sender && vt) { await sender.replaceTrack(vt); await tuneVideoSender(sender, true); }
+      else if (state.pc && vt) { sender = state.pc.addTrack(vt, state.stageStream); await tuneVideoSender(sender, true); await sendRenegOffer(); }
+      toast('Live Stage Board streaming!', 'ok');
+    });
+    $('btn-stage-close').addEventListener('click', async () => {
+      $('stage-board-wrap').classList.add('hidden');
+      if (state.stageStream) { state.stageStream.getTracks().forEach((t) => t.stop()); state.stageStream = null; }
+      const vt = state.localStream?.getVideoTracks()[0];
+      const sender = state.pc?.getSenders().find((s) => s.track?.kind === 'video');
+      if (sender) await sender.replaceTrack(vt || null).catch(() => {});
+    });
+  </script>
+</body>
+</html>
