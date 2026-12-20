@@ -832,7 +832,6 @@
   if (isLeadOwner(u)) return false;
   return !!(u?.banned || state.bansMap?.[uid]);
 };
-```[cite: 25]
     const memberIdsOf = (g) => Array.isArray(g?.members) ? g.members : (g?.members && typeof g.members === 'object' ? Object.keys(g.members).filter((k) => g.members[k]) : []);
     const adminIdsOf = (g) => Array.isArray(g?.admins) ? g.admins : (g?.admins && typeof g.admins === 'object' ? Object.keys(g.admins).filter((k) => g.admins[k]) : []);
     const fmtSize = (b = 0) => b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
@@ -876,6 +875,8 @@
       unreadCounts: {}, seenNotifIds: new Set(), notifInitialized: false, notifBannerTimer: null,
       mgTab: 'controls', mgGroupId: null, adminTab: 'overview',
       adminUnlocked: sessionStorage.getItem('vl_admin_unlocked') === '1',
+      masterPin: DEFAULT_MASTER_PIN,
+      adminMode: sessionStorage.getItem('vl_admin_mode') || 'standard',
       confirmTimers: {}, promptCb: null,
       vibexMsgs: [{ id: 'vx0', sender: 'vibex', text: 'Welcome to VibeX! Try math ("25 * 48"), equations ("solve 2x + 5 = 17"), units ("10 km to miles", "30 c to f", "70 kg to lbs"), or "wiki Mars".', ts: Date.now() }],
       mediaRecorder: null, activeVoiceMime: 'audio/mp4', voiceChunks: [], voiceTimerInt: null, voiceSeconds: 0,
