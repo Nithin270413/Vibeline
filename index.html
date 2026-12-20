@@ -976,7 +976,6 @@
       setSyncStatus('reconnecting');
       const t0 = performance.now();
       try {
-        await enableNetwork(db).catch(() => {});
         startRealtimeSync();
         if (state.activeThread && state.activeThread.type !== 'vibex') attachThreadListener(state.activeThread);
         await getDoc(doc(db, 'vl_config', 'site'));
@@ -991,9 +990,9 @@
 
     $('sync-status-btn').addEventListener('click', () => forceReconnectSync(true));
     window.addEventListener('offline', () => { if (state.user) setSyncStatus('reconnecting'); });
-    window.addEventListener('online', () => { if (state.user) { enableNetwork(db).catch(() => {}); forceReconnectSync(false); } });
+    window.addEventListener('online', () => { if (state.user) { forceReconnectSync(false); } });
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && state.user) { enableNetwork(db).catch(() => {}); pingPresenceNow(); }
+      if (document.visibilityState === 'visible' && state.user) { pingPresenceNow(); }
     });
 
     function syncAdminVisibility() {
