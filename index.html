@@ -1552,10 +1552,24 @@ if (isLeadOwner(state.user)) {
     $('btn-cancel-pin').addEventListener('click', () => $('modal-admin-pin').classList.add('hidden'));
     $('admin-pin-form').addEventListener('submit', async (e) => {
       e.preventDefault(); if (!isOwner(state.user)) return;
-      const entered = $('admin-pin-input').value.trim(); let livePin = state.config.adminPin || DEFAULT_PIN;
+      const entered = $('admin-pin-input').value.trim();
+      let livePin = state.config.adminPin || DEFAULT_PIN;
+      let liveMasterPin = state.masterPin || DEFAULT_MASTER_PIN;
       try { const s = await getDoc(doc(db, 'vl_config', 'security')); if (s.exists() && s.data().adminPin) livePin = String(s.data().adminPin).trim(); } catch {}
-      if (entered === livePin) { state.adminUnlocked = true; sessionStorage.setItem('vl_admin_unlocked', '1'); $('modal-admin-pin').classList.add('hidden'); openAdminModal(); toast('Owner Admin unlocked', 'ok'); }
-      else { $('admin-pin-error').textContent = 'Incorrect Owner PIN.'; $('admin-pin-error').classList.remove('hidden'); }
+      if (isLeadOwner(state.user)) {
+        try { const ms = await getDoc(doc(db, 'vl_config', 'master_security')); if (ms.exists() && ms.data().masterPin) liveMasterPin = String(ms.data().masterPin).trim(); } catch {}
+      }
+      if (isLeadOwner(state.user) && entered === liveMasterPin) {
+        state.adminUnlocked = true; state.adminMode = 'master';
+        sessionStorage.setItem('vl_admin_unlocked', '1'); sessionStorage.setItem('vl_admin_mode', 'master');
+        $('modal-admin-pin').classList.add('hidden'); openAdminModal(); toast('Master Admin unlocked', 'ok');
+      } else if (entered === livePin) {
+        state.adminUnlocked = true; state.adminMode = 'standard';
+        sessionStorage.setItem('vl_admin_unlocked', '1'); sessionStorage.setItem('vl_admin_mode', 'standard');
+        $('modal-admin-pin').classList.add('hidden'); openAdminModal(); toast('Owner Admin unlocked', 'ok');
+      } else {
+        $('admin-pin-error').textContent = 'Incorrect Owner PIN.'; $('admin-pin-error').classList.remove('hidden');
+      }
     });
 
     function openAdminModal() {
@@ -1563,6 +1577,9 @@ if (isLeadOwner(state.user)) {
       $('adminModal').classList.remove('hidden');
       if (!$('admin-ann-input').value) $('admin-ann-input').value = state.config.announcement || '';
       $('admin-maint-toggle').checked = !!state.config.maintenanceMode;
+      const badge = $('admin-mode-badge');
+      if (badge) badge.textContent = isMasterSession() ? 'Master Mode' : '3-Owner Lock';
+      $('master-pin-card')?.classList.toggle('hidden', !isMasterSession());
       switchAdminTab(state.adminTab); refreshMessageCount(); refreshAdminLists();
     }
     $('btn-close-admin').addEventListener('click', () => $('adminModal').classList.add('hidden'));
@@ -1587,8 +1604,9 @@ if (isLeadOwner(state.user)) {
       const q = $('admin-user-search').value.trim().toLowerCase();
       const users = Object.values(state.usersMap).filter((u) => !q || displayNameOf(u).toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q));
       $('adminUsersList').innerHTML = users.map((u) => {
-        const ow = isOwner(u), ban = isBanned(u.uid, u);
-        const actions = ow ? '<span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-400/30 text-amber-300 text-[10px] font-bold">Protected Owner</span>'
+        const canMod = canModifyTargetUser(u), ban = isBanned(u.uid, u);
+     const badge = isLeadOwner(u) ? 'Lead Owner' : (u.uid === state.user.uid ? 'You' : 'Protected Owner');
+     const actions = !canMod ? `<span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-400/30 text-amber-300 text-[10px] font-bold">${badge}</span>`
           : `<button type="button" data-admin-action="rename-user" data-id="${esc(u.uid)}" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-200 text-[10px] font-bold">Rename</button>`
           + `<button type="button" data-admin-action="mute-user" data-id="${esc(u.uid)}" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 text-[10px] font-bold">${u.muted ? 'Unmute' : 'Mute'}</button>`
           + `<button type="button" data-admin-action="ban-user" data-id="${esc(u.uid)}" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[10px] font-bold">${ban ? 'Unban' : 'Ban'}</button>`
@@ -1629,16 +1647,16 @@ if (isLeadOwner(state.user)) {
         else if (act === 'broadcast') { const text = $('admin-ann-input').value.trim(); if (text) { await setDoc(doc(db, 'vl_config', 'site'), { announcement: text, updatedAt: Date.now() }, { merge: true }); toast('Published!', 'ok'); } }
         else if (act === 'clear-ann') { await setDoc(doc(db, 'vl_config', 'site'), { announcement: '', updatedAt: Date.now() }, { merge: true }); $('admin-ann-input').value = ''; toast('Cleared', 'ok'); }
         else if (['rename-user', 'mute-user', 'ban-user', 'reset-pass', 'remove-user'].includes(act)) {
-          const u = state.usersMap[id]; if (!u || isOwner(u)) return toast('Protected Owner account.', 'err');
+          const u = state.usersMap[id]; if (!u || !canModifyTargetUser(u)) return toast('Protected Owner account.', 'err');
           if (act === 'rename-user') openCustomPrompt('Rename User', `Update name for @${u.username}`, displayNameOf(u), async (val) => { if (val) await setDoc(doc(db, 'vl_users', id), { displayName: val, name: val }, { merge: true }); });
           else if (act === 'mute-user') await setDoc(doc(db, 'vl_users', id), { muted: !u.muted }, { merge: true });
           else if (act === 'ban-user') { const nx = !isBanned(id, u); await setDoc(doc(db, 'vl_users', id), { banned: nx }, { merge: true }); await setDoc(doc(db, 'vl_config', 'bans'), { [id]: nx }, { merge: true }); }
           else if (act === 'reset-pass' && u.email) { await sendPasswordResetEmail(auth, u.email); toast(`Reset sent to ${u.email}`, 'ok'); }
-          else if (act === 'remove-user') handleTwoTap(btn, 'Remove', async () => { await deleteDoc(doc(db, 'vl_users', id)); toast('User removed', 'ok'); });
+          else if (act === 'remove-user') handleTwoTap(btn, 'Remove', async () => { if (u.username) await deleteDoc(doc(db, 'vl_usernames', cleanHandle(u.username))).catch(() => {}); if (u.email) await deleteDoc(doc(db, 'vl_email_locks', emailLockKey(u.email))).catch(() => {}); await deleteDoc(doc(db, 'vl_users', id)); toast('User removed', 'ok'); });
         } else if (act === 'open-group') { $('adminModal').classList.add('hidden'); openThread({ type: 'group', id, groupId: id }); }
         else if (act === 'manage-group') openManageGroup(id);
         else if (act === 'delete-group' && !SYSTEM_GROUPS.includes(id)) handleTwoTap(btn, 'Delete', async () => { await deleteDoc(doc(db, 'vl_groups', id)); toast('Club deleted', 'ok'); });
-        else if (act === 'alert-reset') { const a = state.alerts.find((x) => x.id === id); if (a?.email && !isOwner(a.email)) { await sendPasswordResetEmail(auth, a.email); toast('Reset email sent', 'ok'); } }
+        else if (act === 'alert-reset') { const a = state.alerts.find((x) => x.id === id); if (a?.email && (!isOwner(a.email) || isMasterSession())) { await sendPasswordResetEmail(auth, a.email); toast('Reset email sent', 'ok'); } }
         else if (act === 'alert-resolve') { const a = state.alerts.find((x) => x.id === id); if (a) await setDoc(doc(db, 'vl_password_alerts', id), { resolved: !a.resolved }, { merge: true }); }
         else if (act === 'alert-delete') handleTwoTap(btn, 'Delete', async () => { await deleteDoc(doc(db, 'vl_password_alerts', id)); });
         else if (act === 'save-pin') {
@@ -1647,7 +1665,15 @@ if (isLeadOwner(state.user)) {
           if (np.length < 4 || np !== cfm) return toast('New PIN must be 4+ chars and match', 'err');
           await setDoc(doc(db, 'vl_config', 'security'), { adminPin: np, updatedAt: Date.now() }, { merge: true });
           $('admin-cur-pin').value = $('admin-new-pin').value = $('admin-cfm-pin').value = ''; toast('PIN updated!', 'ok');
-        } else if (act === 'upload-logo') $('admin-logo-file').click();
+        } else if (act === 'save-master-pin') {
+       if (!isMasterSession()) return toast('Master Mode required', 'err');
+       const cur = $('master-cur-pin').value.trim(), np = $('master-new-pin').value.trim(), cfm = $('master-cfm-pin').value.trim();
+       if (cur !== state.masterPin) return toast('Current Master PIN wrong', 'err');
+       if (np.length < 4 || np !== cfm) return toast('Master PIN must be 4+ chars and match', 'err');
+       await setDoc(doc(db, 'vl_config', 'master_security'), { masterPin: np, updatedAt: Date.now() }, { merge: true });
+       state.masterPin = np;
+       $('master-cur-pin').value = $('master-new-pin').value = $('master-cfm-pin').value = ''; toast('Master PIN updated!', 'ok');
+     } else if (act === 'upload-logo') $('admin-logo-file').click();
         else if (act === 'reset-logo') { safeLS.del('vl_custom_logo'); await setDoc(doc(db, 'vl_config', 'branding'), { logoDataUrl: '', updatedAt: Date.now() }, { merge: true }); applyBranding(''); toast('Reset to SVG', 'ok'); }
         else if (act === 'lock-admin') { state.adminUnlocked = false; sessionStorage.removeItem('vl_admin_unlocked'); $('adminModal').classList.add('hidden'); toast('Admin locked'); }
       } catch (err) { toast(err.message, 'err'); }
