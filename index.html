@@ -794,13 +794,14 @@
     const auth = getAuth(app);
     const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
     setPersistence(auth, browserLocalPersistence).catch(() => setPersistence(auth, inMemoryPersistence).catch(() => {}));
-
+    const LEAD_OWNER = 'nithin270413@gmail.com';
     const VIBELINE_OWNERS = Object.freeze([
       'nithin270413@gmail.com',
       'jpranavsspt@gmail.com',
       'yuganris123@gmail.com'
     ]);
     const DEFAULT_PIN = '2704';
+    const DEFAULT_MASTER_PIN = '270413';
     const ACCENTS = ['#2563eb', '#06b6d4', '#14b8a6', '#6366f1', '#10b981', '#8b5cf6'];
     const REACTIONS = ['👍', '❤️', '😂', '😮', '🔥'];
     const MAX_VIDEO_BYTES = 15 * 1024 * 1024;
@@ -815,6 +816,14 @@
     const normEmail = (v) => String(typeof v === 'string' ? v : (v?.email || '')).trim().toLowerCase();
     const emailLockKey = (em) => normEmail(em).replace(/[^a-z0-9@._-]/g, '_');
     const isOwner = (v) => { const e = normEmail(v); return e.length > 0 && VIBELINE_OWNERS.includes(e); };
+    const isLeadOwner = (v) => normEmail(v) === LEAD_OWNER;
+    const isMasterSession = () => isLeadOwner(state.user) && state.adminUnlocked && state.adminMode === 'master';
+    const canModifyTargetUser = (u) => {
+    if (!state.user || !u || !isOwner(state.user)) return false;
+    if (u.uid === state.user.uid || isLeadOwner(u)) return false; 
+    if (isOwner(u)) return isMasterSession();
+    return true;
+    };
     const cleanHandle = (v = '') => String(v).replace(/^@+/, '').replace(/[^a-zA-Z0-9_]/g, '').toLowerCase().slice(0, 20);
     const dmIdFor = (a, b) => [a, b].sort().join('__');
     const genCode = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
