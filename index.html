@@ -790,7 +790,7 @@
 
     const app = initializeApp(MY_FIREBASE_CONFIG);
     const auth = getAuth(app);
-    const db = initializeFirestore(app, { experimentalForceLongPolling: true, useFetchStreams: false });
+    const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
     setPersistence(auth, browserLocalPersistence).catch(() => setPersistence(auth, inMemoryPersistence).catch(() => {}));
 
     const VIBELINE_OWNERS = Object.freeze([
