@@ -1675,7 +1675,7 @@ if (isLeadOwner(state.user)) {
        $('master-cur-pin').value = $('master-new-pin').value = $('master-cfm-pin').value = ''; toast('Master PIN updated!', 'ok');
      } else if (act === 'upload-logo') $('admin-logo-file').click();
         else if (act === 'reset-logo') { safeLS.del('vl_custom_logo'); await setDoc(doc(db, 'vl_config', 'branding'), { logoDataUrl: '', updatedAt: Date.now() }, { merge: true }); applyBranding(''); toast('Reset to SVG', 'ok'); }
-        else if (act === 'lock-admin') { state.adminUnlocked = false; sessionStorage.removeItem('vl_admin_unlocked'); $('adminModal').classList.add('hidden'); toast('Admin locked'); }
+        else if (act === 'lock-admin') { state.adminUnlocked = false; state.adminMode = 'standard'; sessionStorage.removeItem('vl_admin_unlocked'); sessionStorage.removeItem('vl_admin_mode'); $('adminModal').classList.add('hidden'); toast('Admin locked'); }
       } catch (err) { toast(err.message, 'err'); }
     });
 
