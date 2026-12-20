@@ -1971,7 +1971,7 @@ if (isLeadOwner(state.user)) {
     function guardSendAllowed() {
       if (!state.activeThread) return false;
       if (!canPostInActiveThread()) { toast('Only Website Owners can post in Announcements.', 'err'); return false; }
-      if (state.profile?.muted && !isOwner(state.user)) { toast('You are muted.', 'err'); return false; }
+      if (state.profile?.muted && !isLeadOwner(state.user)) { toast('You are muted.', 'err'); return false; }
       if (state.config.maintenanceMode && !isOwner(state.user)) { toast('Maintenance Mode active.', 'err'); return false; }
       if (state.activeThread.type === 'dm' && (state.profile?.blockedUids || []).includes(state.activeThread.peerUid)) { toast('Unblock this user first.', 'err'); return false; }
       return true;
