@@ -725,7 +725,7 @@
 
     <div class="flex-1 relative flex items-center justify-center overflow-hidden p-3">
       <video id="remote-video" autoplay playsinline webkit-playsinline class="w-full h-full object-contain rounded-2xl bg-slate-950"></video>
-      <video id="local-video" autoplay muted playsinline webkit-playsinline class="absolute bottom-4 right-4 w-32 sm:w-44 aspect-video object-cover rounded-2xl border-2 border-cyan-400/50 bg-slate-900 shadow-2xl"></video>
+      <video id="local-video" autoplay muted playsinline webkit-playsinline class="absolute bottom-4 right-4 max-w-[11rem] max-h-44 object-contain rounded-2xl border-2 border-cyan-400/50 bg-slate-900 shadow-2xl"></video>
       <div id="stage-board-wrap" class="hidden absolute inset-3 z-20 glass-card rounded-2xl flex flex-col overflow-hidden">
         <div class="px-3 py-2 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap">
           <div class="text-xs font-extrabold text-cyan-300">iPad Live Stage Board</div>
@@ -737,7 +737,9 @@
             <button id="btn-stage-close" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-[11px] font-bold text-white">Stop Board</button>
           </div>
         </div>
-        <canvas id="stage-canvas" width="1280" height="720" class="flex-1 w-full h-full bg-[#070d1f] touch-none cursor-crosshair"></canvas>
+        <div class="flex-1 min-h-0 flex items-center justify-center bg-[#070d1f] overflow-hidden">
+  <canvas id="stage-canvas" width="1280" height="720" class="max-w-full max-h-full object-contain touch-none cursor-crosshair"></canvas>
+</div>
       </div>
     </div>
 
