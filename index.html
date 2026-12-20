@@ -619,6 +619,15 @@
             </div>
             <button type="button" data-admin-action="save-pin" class="px-4 py-1.5 rounded-xl vibe-btn text-slate-950 text-xs font-black">Save PIN</button>
           </div>
+          <div id="master-pin-card" class="hidden p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/35 space-y-2">
+            <div class="text-xs font-extrabold text-amber-300">Change Secret Master PIN</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="master-cur-pin" type="password" placeholder="Current Master PIN" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+              <input id="master-new-pin" type="password" placeholder="New Master PIN" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+              <input id="master-cfm-pin" type="password" placeholder="Confirm Master PIN" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+            </div>
+            <button type="button" data-admin-action="save-master-pin" class="px-4 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">Save Master PIN</button>
+          </div>
           <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 flex-wrap">
             <div>
               <div class="text-xs font-extrabold text-white">Upload Exact Logo PNG</div>
@@ -1014,7 +1023,11 @@
     function syncAdminVisibility() {
       const ok = isOwner(state.user);
       document.querySelectorAll('[data-admin-panel-trigger]').forEach((el) => { el.classList.toggle('hidden', !ok); el.hidden = !ok; });
-      if (!ok) { state.adminUnlocked = false; sessionStorage.removeItem('vl_admin_unlocked'); $('adminModal').classList.add('hidden'); $('modal-admin-pin').classList.add('hidden'); }
+if (!ok) {
+     state.adminUnlocked = false; state.adminMode = 'standard';
+     sessionStorage.removeItem('vl_admin_unlocked'); sessionStorage.removeItem('vl_admin_mode');
+     $('adminModal').classList.add('hidden'); $('modal-admin-pin').classList.add('hidden');
+   }
     }
 
     function openCustomPrompt(title, desc, initialVal, onSave) {
@@ -1471,7 +1484,11 @@
       state.unsubs.push(onSnapshot(doc(db, 'vl_config', 'security'), (d) => {
         state.config.adminPin = (d.exists() && d.data().adminPin) ? String(d.data().adminPin).trim() : DEFAULT_PIN;
       }));
-
+if (isLeadOwner(state.user)) {
+        state.unsubs.push(onSnapshot(doc(db, 'vl_config', 'master_security'), (d) => {
+          state.masterPin = (d.exists() && d.data().masterPin) ? String(d.data().masterPin).trim() : DEFAULT_MASTER_PIN;
+        }));
+      }
       state.unsubs.push(onSnapshot(doc(db, 'vl_config', 'branding'), (d) => {
         if (d.exists() && d.data().logoDataUrl !== undefined) {
           state.config.logoDataUrl = d.data().logoDataUrl || '';
@@ -1502,7 +1519,7 @@
     }
     function updateComposerAccess() {
       const ownerOnly = !canPostInActiveThread();
-      const muted = Boolean(state.profile?.muted && !isOwner(state.user));
+      const muted = Boolean(state.profile?.muted && !isLeadOwner(state.user));
       const maint = Boolean(state.config.maintenanceMode && !isOwner(state.user));
       $('owner-only-notice').classList.toggle('hidden', !ownerOnly);
       $('muted-notice').classList.toggle('hidden', ownerOnly || !muted);
