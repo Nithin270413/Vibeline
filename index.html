@@ -2371,17 +2371,72 @@
     stCanvas.addEventListener('pointerleave', () => { drawing = false; });
     $('btn-stage-clear').addEventListener('click', () => { stCtx.fillStyle = '#070d1f'; stCtx.fillRect(0, 0, stCanvas.width, stCanvas.height); });
     $('btn-stage-photo').addEventListener('click', () => $('stage-photo-input').click());
-    $('stage-photo-input').addEventListener('change', (e) => { const f = e.target.files?.[0]; if (!f) return; const img = new Image(); img.onload = () => stCtx.drawImage(img, 0, 0, stCanvas.width, stCanvas.height); img.src = URL.createObjectURL(f); });
-    $('btn-call-stage').addEventListener('click', async () => {
-      stCtx.fillStyle = '#070d1f'; stCtx.fillRect(0, 0, stCanvas.width, stCanvas.height);
-      $('stage-board-wrap').classList.remove('hidden');
-      state.stageStream = stCanvas.captureStream(20);
-      const vt = state.stageStream.getVideoTracks()[0];
-      let sender = state.pc?.getSenders().find((s) => s.track?.kind === 'video');
-      if (sender && vt) { await sender.replaceTrack(vt); await tuneVideoSender(sender, true); }
-      else if (state.pc && vt) { sender = state.pc.addTrack(vt, state.stageStream); await tuneVideoSender(sender, true); await sendRenegOffer(); }
-      toast('Live Stage Board streaming!', 'ok');
-    });
+    function syncStageOrientation(preserveDrawing = true) {
+   stCanvas.classList.remove('w-full', 'h-full', 'flex-1');
+   stCanvas.style.cssText = 'max-width:100%;max-height:calc(100% - 52px);width:auto;height:auto;margin:auto;display:block;';
+   $('stage-board-wrap').style.background = '#070d1f';
+   const lv = $('local-video');
+   if (lv) { lv.classList.remove('aspect-video', 'object-cover'); lv.classList.add('max-h-44', 'object-contain'); }
+
+   const isPortrait = window.innerHeight > window.innerWidth;
+   const targetW = isPortrait ? 720 : 1280;
+   const targetH = isPortrait ? 1280 : 720;
+   if (stCanvas.width === targetW && stCanvas.height === targetH) return;
+
+   let snapshot = null;
+   if (preserveDrawing) {
+     snapshot = document.createElement('canvas');
+     snapshot.width = stCanvas.width;
+     snapshot.height = stCanvas.height;
+     snapshot.getContext('2d').drawImage(stCanvas, 0, 0);
+   }
+   stCanvas.width = targetW;
+   stCanvas.height = targetH;
+   stCtx.fillStyle = '#070d1f';
+   stCtx.fillRect(0, 0, targetW, targetH);
+   if (snapshot) {
+     const s = Math.min(targetW / snapshot.width, targetH / snapshot.height);
+     const w = Math.round(snapshot.width * s), h = Math.round(snapshot.height * s);
+     stCtx.drawImage(snapshot, Math.round((targetW - w) / 2), Math.round((targetH - h) / 2), w, h);
+   }
+ }
+
+ window.addEventListener('resize', () => {
+   if (!$('stage-board-wrap').classList.contains('hidden')) syncStageOrientation(true);
+ });
+
+ $('stage-photo-input').addEventListener('change', (e) => {
+   const f = e.target.files?.[0];
+   if (!f) return;
+   const img = new Image();
+   img.onload = () => {
+     syncStageOrientation(false);
+     stCtx.fillStyle = '#070d1f';
+     stCtx.fillRect(0, 0, stCanvas.width, stCanvas.height);
+     const scale = Math.min(1, stCanvas.width / img.width, stCanvas.height / img.height);
+     const drawW = Math.round(img.width * scale);
+     const drawH = Math.round(img.height * scale);
+     const drawX = Math.round((stCanvas.width - drawW) / 2);
+     const drawY = Math.round((stCanvas.height - drawH) / 2);
+     stCtx.drawImage(img, drawX, drawY, drawW, drawH);
+     URL.revokeObjectURL(img.src);
+   };
+   img.src = URL.createObjectURL(f);
+   e.target.value = '';
+ });
+
+ $('btn-call-stage').addEventListener('click', async () => {
+   syncStageOrientation(false);
+   stCtx.fillStyle = '#070d1f';
+   stCtx.fillRect(0, 0, stCanvas.width, stCanvas.height);
+   $('stage-board-wrap').classList.remove('hidden');
+   state.stageStream = stCanvas.captureStream(20);
+   const vt = state.stageStream.getVideoTracks()[0];
+   let sender = state.pc?.getSenders().find((s) => s.track?.kind === 'video');
+   if (sender && vt) { await sender.replaceTrack(vt); await tuneVideoSender(sender, true); }
+   else if (state.pc && vt) { sender = state.pc.addTrack(vt, state.stageStream); await tuneVideoSender(sender, true); await sendRenegOffer(); }
+   toast('Live Stage Board streaming!', 'ok');
+ });
     $('btn-stage-close').addEventListener('click', async () => {
       $('stage-board-wrap').classList.add('hidden');
       if (state.stageStream) { state.stageStream.getTracks().forEach((t) => t.stop()); state.stageStream = null; }
