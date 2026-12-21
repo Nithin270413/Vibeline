@@ -1507,15 +1507,42 @@ if (isLeadOwner(state.user)) {
         }
       }));
 
-      state.unsubs.push(onSnapshot(query(collection(db, 'vl_calls'), where('status', '==', 'ringing')), (snap) => {
+      state.unsubs.push(onSnapshot(query(collection(db, 'vl_calls'), where('status', 'in', ['ringing', 'active'])), (snap) => {
         let incoming = null;
-        snap.forEach((d) => { const c = { id: d.id, ...d.data() }; if (c.calleeUid === state.user.uid && !state.activeCallId) incoming = c; });
+        const gCalls = {};
+        const blocked = state.profile?.blockedUids || [];
+        snap.forEach((d) => {
+          const c = { id: d.id, ...d.data() };
+          if (blocked.includes(c.callerUid)) return;
+          if (c.type === 'group' && c.groupId) {
+            const grp = state.groups.find((g) => g.id === c.groupId);
+            const inGrp = grp && (SYSTEM_GROUPS.includes(grp.id) || memberIdsOf(grp).includes(state.user.uid));
+            if (inGrp) {
+              gCalls[c.groupId] = c;
+              const alreadyIn = Boolean(c.participants?.[state.user.uid]?.joinedAt);
+              if (!state.activeCallId && c.callerUid !== state.user.uid && !alreadyIn && !state.dismissedGroupCalls.has(c.id)) {
+                incoming = c;
+              }
+            }
+          } else if (c.status === 'ringing' && c.calleeUid === state.user.uid && !state.activeCallId) {
+            incoming = c;
+          }
+        });
+        const prevKey = Object.keys(state.activeGroupCalls).sort().join(',');
+        const nextKey = Object.keys(gCalls).sort().join(',');
+        state.activeGroupCalls = gCalls;
+        updateGroupCallBanner();
+        if (prevKey !== nextKey) renderSidebar(true);
         if (incoming) {
-          $('incoming-call-name').textContent = incoming.callerName || 'VIBELINE Member';
-          $('incoming-call-type').textContent = incoming.video ? 'HD Video Call' : 'HD Voice Call';
-          $('incoming-call-overlay').classList.remove('hidden'); $('incoming-call-overlay').dataset.callId = incoming.id;
+          $('incoming-call-name').textContent = incoming.type === 'group' ? `${incoming.groupName || 'Club'} (${incoming.callerName || 'Member'})` : (incoming.callerName || 'VIBELINE Member');
+          $('incoming-call-type').textContent = (incoming.type === 'group' ? 'Group ' : 'HD ') + (incoming.video ? 'Video Call' : 'Voice Call');
+          $('incoming-call-overlay').classList.remove('hidden');
+          $('incoming-call-overlay').dataset.callId = incoming.id;
+          $('incoming-call-overlay').dataset.callType = incoming.type || 'dm';
           playChime();
-        } else $('incoming-call-overlay').classList.add('hidden');
+        } else {
+          $('incoming-call-overlay').classList.add('hidden');
+        }
       }));
     }
 
