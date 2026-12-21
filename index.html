@@ -1796,7 +1796,7 @@ if (isLeadOwner(state.user)) {
         : '<input id="join-note" type="text" placeholder="Optional note..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white" /><button id="btn-req-join" type="button" class="w-full py-1.5 rounded-lg vibe-btn text-slate-950 text-xs font-black">Request to Join</button>';
       box.innerHTML = `<div class="mt-2 p-2.5 rounded-xl bg-slate-950 border border-cyan-400/35 space-y-2"><div class="text-xs font-extrabold text-white">${esc(g.name)}</div>${actionHtml}</div>`;
       const bn = box.querySelector('#btn-join-now');
-      if (bn) bn.addEventListener('click', async () => { await setDoc(doc(db, 'vl_groups', g.id), Array.isArray(g.members) ? { members: arrayUnion(state.user.uid) } : { ['members.' + state.user.uid]: true }, { merge: true }); toast(`Joined ${g.name}!`, 'ok'); box.innerHTML = ''; });
+      if (bn) bn.addEventListener('click', async () => { await setDoc(doc(db, 'vl_groups', g.id), Array.isArray(g.members) ? { members: arrayUnion(state.user.uid) } : { members: { [state.user.uid]: true } }, { merge: true }); toast(`Joined ${g.name}!`, 'ok'); box.innerHTML = ''; });
       const br = box.querySelector('#btn-req-join');
       if (br) br.addEventListener('click', async () => { await addDoc(collection(db, 'vl_join_requests'), { groupId: g.id, uid: state.user.uid, name: displayNameOf(state.profile), username: state.profile.username, note: box.querySelector('#join-note').value.trim(), status: 'pending', createdAt: Date.now() }); toast('Join request sent!', 'ok'); box.innerHTML = ''; });
     }
